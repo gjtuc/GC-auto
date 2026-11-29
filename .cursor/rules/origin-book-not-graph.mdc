@@ -24,7 +24,7 @@ alwaysApply: true
 6-1. **열 문자:** `originpro` 인덱스→`A=1` 글자 변환으로 CM/CN 보고 **금지**. GUI 헤더 또는 LabTalk `name$`/`comment$`로 확인 (`ORIGIN_GUI_위탁.md` §4-3). 예: 20261115=GUI **CN**, 20261119=GUI **CO**.
 7. **Plot 색:** 같은 시료는 전 성분 그래프 **동일 색**. 한 그래프 안에서는 다른 시료와 **구분되는 색**. 금지: 노랑·형광·저채도·검정·흰색. 색 적용 후 **항상** 「바꾸고 싶으면 말해 주세요」. `ORIGIN_GUI_위탁.md` §7-4.
 8. 데이터 PC **「GC 작업해줘」** → `ORIGIN_GUI_위탁.md` §0-1 체인 전부 (시료 질문→엑셀→Comments 확인→북→Plot→색 안내→저장).
-9. 에이전트 GUI 클릭은 주 모니터 — Origin이 다른 디스플레이면 옮긴 뒤 작업.
+9. 에이전트 GUI 클릭은 주 모니터. Origin이 주 모니터에 안 보이면 **먼저 창 포커스 → `Win+Shift+Left/Right` 등으로 주 모니터 이동을 시도**한 뒤 작업. 이동이 안 되거나 Computer Use가 막히면 LabTalk `name$`/`comment$` + 사용자 화면 확인으로 진행.
 
 ## 0. 2026-11-18 이후 — PE 폴더 · 템플릿 (우선)
 
