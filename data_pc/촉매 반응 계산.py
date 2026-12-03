@@ -90,7 +90,10 @@ class PipelineRunResult(NamedTuple):
   GC2/GC3 장비 PC (차헌): ChemStation → gc_automation.py → KCH 원본.xlsx → SMTP → **차헌 PC**
   GC1 장비 PC (은규): Autochro → gc_automation.py → KCH 원본.xlsx → SMTP → **은규 PC**
   은규 PC / 차헌 PC (본 스크립트):
-    1) IMAP 메일 수신 — 받은·보낸·내게쓴(미읽음) → {PEG|KCH}/inbox (오래된 순 전건 반영)
+    1) IMAP 메일 수신 — 받은·보낸·내게쓴(미읽음) → {PEG|KCH}/inbox
+       · 같은 시료 구버전 제외(시료별 최신 1건)
+       · 시료 종류가 둘 이상이면 계산·G: 전 중단 → --sample-name 으로 지정 후 재실행
+         (watch/--all-samples 는 전부 처리)
     2) 수율/전환율 계산 → {PEG|KCH}/processed (검토용 사본)
     3) 실험 폴더 생성 (반응별 최신 폴더 복사 템플릿) — 은규: 연구노트, 차헌: G:
     4) Origin .opju 워크시트에 새 시료 열(Comments) 추가 (그래프 plot 은 수동)
@@ -2878,6 +2881,38 @@ def _latest_mail_job_per_identity(jobs):
             latest[key] = job
     return list(latest.values())
 
+
+def _job_matches_sample_query(job, sample_query: str) -> bool:
+    """--sample-name 부분일치: 파일명·identity 기준."""
+    q = (sample_query or "").strip().lower()
+    if not q:
+        return True
+    fname = (job.get("filename") or "").lower()
+    stem = os.path.splitext(fname)[0]
+    ident = (job.get("identity_str") or "").lower()
+    return q in fname or q in stem or q in ident
+
+
+def _filter_jobs_by_sample_query(jobs, sample_query: str | None):
+    if not sample_query or not str(sample_query).strip():
+        return list(jobs)
+    return [j for j in jobs if _job_matches_sample_query(j, sample_query)]
+
+
+def _print_sample_choice_required(jobs):
+    """시료가 둘 이상일 때 계산·G: 전 중단 안내."""
+    print()
+    print("!" * 65)
+    print(
+        f" 시료가 {len(jobs)}건입니다. 계산·G: 전에 어느 시료인지 지정하세요."
+    )
+    print(" 같은 시료 구버전은 이미 제외했고, 아래는 시료별 최신 1건입니다.")
+    for i, job in enumerate(jobs, 1):
+        fname = job.get("filename") or "?"
+        print(f"  {i}. {fname}")
+    print(' 재실행 예: python "촉매 반응 계산.py" --sample-name "YYYYMMDD ..."')
+    print("!" * 65)
+
 def _gather_pending_from_folder(mail, folder, done_keys, days=30, unseen_only=False):
     if not _imap_select_folder(mail, folder):
         print(f"       [경고] 메일함 접근 실패: {folder}")
@@ -3294,14 +3329,22 @@ def _run_parallel_gc_jobs(
     return workflow_count, gdrive_retry_needed, overrides
 
 
-def process_new_gc_emails(opju_path=None, auto_archive=True, skip_origin=None):
+def process_new_gc_emails(
+    opju_path=None,
+    auto_archive=True,
+    skip_origin=None,
+    sample_name=None,
+    require_sample_choice=True,
+):
     """
     [1단계] 네이버 IMAP — KCH 원본 엑셀 수신 (받은·보낸·내게쓴 메일함).
 
     · 받은메일함(INBOX): gc_automation 봇 발송·수신 메일 — 미처리 건 전부
     · 보낸메일함: 미읽음 GC 결과 메일 (제목에 GC 분석 결과)
     · 내게쓴메일함: 미읽음 — 제목/첨부가 YYYYMMDD + DRM|DRE|DRME 형식이면 처리
-    · 오래된 메일부터 최신 순으로 전건 2~4단계 반영 (같은 시료 재전송은 마지막이 Origin 최종값)
+    · 같은 시료 재전송은 시료별 최신 1건만 후보
+    · 시료 종류가 둘 이상이면 계산·G: 전에 중단하고 사용자 지정 대기
+      (`--sample-name` / sample_name, 또는 require_sample_choice=False)
     · BODY.PEEK + .processed_mail_ids.txt 로 중복 처리 방지
     · G: 불가 시 2단계까지 완료, 3~4단계 실패 → 메일 미처리(재시도 가능)
     · skip_origin / DATA_PC_SKIP_ORIGIN=1 → 4단계 Origin 생략 (엑셀·G: xlsx 까지)
@@ -3378,20 +3421,63 @@ def process_new_gc_emails(opju_path=None, auto_archive=True, skip_origin=None):
                 f"       → 시료별 최신 메일만 {len(latest_jobs)}건 "
                 f"(누적 구버전 {len(all_jobs) - len(latest_jobs)}건 제외)"
             )
+
+        if sample_name and str(sample_name).strip():
+            matched = _filter_jobs_by_sample_query(latest_jobs, sample_name)
+            if not matched:
+                print(
+                    f"\n[오류] --sample-name 에 맞는 시료 없음: {sample_name!r}"
+                )
+                for job in latest_jobs:
+                    print(f"  - {job.get('filename')}")
+                record("receive", False, detail="sample-name 미일치")
+                close_run(False, detail="sample-name 미일치")
+                return PipelineRunResult(0)
+            if len(matched) > 1 and require_sample_choice:
+                _print_sample_choice_required(matched)
+                record(
+                    "receive",
+                    True,
+                    detail=f"시료 선택 필요({len(matched)})",
+                )
+                close_run(True, detail="need_sample_choice")
+                return PipelineRunResult(0)
+            latest_jobs = matched
+            print(
+                f"       → 시료 지정 반영: {latest_jobs[0].get('filename')} "
+                f"({len(latest_jobs)}건)"
+            )
+        elif len(latest_jobs) > 1 and require_sample_choice:
+            _print_sample_choice_required(latest_jobs)
+            record(
+                "receive",
+                True,
+                detail=f"시료 선택 필요({len(latest_jobs)})",
+            )
+            close_run(True, detail="need_sample_choice")
+            return PipelineRunResult(0)
+
         parallel_jobs = _sort_parallel_work_jobs(
             latest_jobs, _parallel_origin_window_sec()
         )
         if len(parallel_jobs) > 1:
             print(f"       → 병렬 동일반응 포함 — 실험 날짜(폴더) 순 {len(parallel_jobs)}건")
 
+        selected_idents = {job["identity_str"] for job in parallel_jobs}
         mail_keys_by_identity = {}
         for job in all_jobs:
+            if job["identity_str"] not in selected_idents:
+                continue
             mail_keys_by_identity.setdefault(job["identity_str"], set()).add(
                 job["item"]["mail_key"]
             )
 
         gdrive_retry_needed = False
-        mail_ok_map = {item["mail_key"]: True for item in pending_all}
+        # 선택하지 않은 시료 메일은 읽음/처리로그에 올리지 않음
+        selected_mail_keys = {
+            mk for keys in mail_keys_by_identity.values() for mk in keys
+        }
+        mail_ok_map = {mk: True for mk in selected_mail_keys}
         wf_count, gdrive_retry_needed, overrides = _run_parallel_gc_jobs(
             parallel_jobs,
             mail_keys_by_identity,
@@ -3404,6 +3490,8 @@ def process_new_gc_emails(opju_path=None, auto_archive=True, skip_origin=None):
 
         mail = _reconnect_imap_after_idle(mail, email_addr, app_password)
         for item in pending_all:
+            if item["mail_key"] not in selected_mail_keys:
+                continue
             if mail_ok_map.get(item["mail_key"]) and _mark_mail_seen_and_logged(
                 mail, item, done_keys, force_done_log=True
             ):
@@ -3804,6 +3892,16 @@ def build_cli_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--poll-once", action="store_true", help="메일 1회 확인 후 종료 (비대화형)")
     parser.add_argument(
+        "--sample-name",
+        default=None,
+        help="처리할 시료 지정(부분일치). 시료가 여러 건일 때 계산·G: 전에 필수",
+    )
+    parser.add_argument(
+        "--all-samples",
+        action="store_true",
+        help="시료가 여러 건이어도 묻지 않고 전부 처리 (watch/일괄용)",
+    )
+    parser.add_argument(
         "--replay-inbox",
         action="store_true",
         help="inbox KCH 원본으로 병렬 묶음 재처리 (메일 재수신 없음, 실험날짜 순)",
@@ -3883,11 +3981,14 @@ if __name__ == "__main__":
         )
         sys.exit(0)
 
+    require_sample_choice = not args.all_samples
     if args.poll_once:
         result = process_new_gc_emails(
             opju_path=args.opju,
             auto_archive=cli_auto_archive(args),
             skip_origin=skip_origin,
+            sample_name=args.sample_name,
+            require_sample_choice=require_sample_choice,
         )
         sys.exit(0 if result.workflow_count >= 0 else 1)
 
@@ -3897,6 +3998,8 @@ if __name__ == "__main__":
             opju_path=args.opju,
             auto_archive=cli_auto_archive(args),
             skip_origin=skip_origin,
+            sample_name=args.sample_name,
+            require_sample_choice=require_sample_choice,
         )
         print("-" * 60)
         again = input("메일 다시 확인: Enter / 종료: q ➔ ").strip().lower()

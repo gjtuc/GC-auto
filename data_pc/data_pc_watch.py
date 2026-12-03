@@ -510,9 +510,11 @@ def run_data_pc_watch(
     spec.loader.exec_module(calc_mod)
 
     def _process():
+        # watch는 무인 실행 — 시료 여러 건이어도 전부 처리
         return calc_mod.process_new_gc_emails(
             opju_path=opju_path,
             auto_archive=auto_archive,
+            require_sample_choice=False,
         )
 
     DataPcWatchRunner(

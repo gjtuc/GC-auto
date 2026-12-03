@@ -149,13 +149,18 @@ def load_calc_pipeline(script_dir: str) -> PipelineCallback:
             load_dotenv(env_path)
         except ImportError:
             pass
-    if os.getenv("DATA_PC_SKIP_ORIGIN", "").strip().lower() in ("1", "true", "yes", "on"):
+    # supervisor/watch는 무인 — 시료 여러 건이어도 전부 처리
+    skip_origin = os.getenv("DATA_PC_SKIP_ORIGIN", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
 
-        def _pipeline_skip_origin():
-            return fn(skip_origin=True)
+    def _pipeline():
+        return fn(skip_origin=skip_origin, require_sample_choice=False)
 
-        return _pipeline_skip_origin
-    return fn
+    return _pipeline
 
 
 class JobRunner:
