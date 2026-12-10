@@ -17,13 +17,14 @@ alwaysApply: true
    COM/LabTalk 보조 후에도 **Origin 창 기준** 검증 (Comments·열 문자·Object Manager·선 색). COM 로그만으로 완료 금지.  
    Computer Use가 관리자 실행 등으로 막히면 LabTalk `name$`/`comment$` + 사용자 화면 확인 (`ORIGIN_GUI_위탁.md` §0-0).
 2. 엑셀 열↔북 Long Name은 `o0_mapping`. 반응·장비는 PE `DRE-GC3`/`DRME-GC3`. 북시트만 (`pages("w")`).
-3. **Comments ≠ 파일명** 가능 (GC ~40자·금지 문자). 매번 사용자 확인. 사용자가 Comments 수정 가능. 파일명 기계 복사 금지.
-4. **새 열:** 기준 시료 열의 **바로 오른쪽**(빈 열 건너뛰고 멀리 넣지 말 것). 왼쪽 Comments 문체 + 파일명 → Comments **제안** 후 확인. **기존 열:** Comments 보여주고 유지/수정 확인.
+3. **Comments ≠ 파일명** 가능 (GC ~40자·금지 문자). 파일명 기계 복사 금지. 사용자가 Comments 수정 가능.
+4. **새 열:** 기준 시료 열의 **바로 오른쪽**(빈 열 건너뛰고 멀리 넣지 말 것). 왼쪽 Comments 문체 + 파일명 → Comments **제안** 후 확인.  
+   **완전 동일 시료·기존 열**(같은 실험일·같은 시료 Comments 열이 이미 있고 숫자만 갱신): Comments **묻지 말고** 기존 문구 유지·숫자만 반영 (`ORIGIN_GUI_위탁.md` §4-2).
 5. Origin은 **시료 하나씩**. 메일에서 시료별 최신만 남긴 뒤 **시료 종류가 여러 개면 계산·G: 전에** 「어느 시료인지」질문. 답 오기 전 파이프라인(계산·G:) 금지. 지정 후 `--sample-name` 등으로 한 시료만 진행.
 6. Clear(숫자만) ≠ Plot 제거. **열 삭제 시 Plot을 먼저 제거**한 뒤 열 삭제(전 성분 동일). `del_col` 인덱스 실수 주의 — Comments 확인 후 **열 문자로 삭제·검증**. Plot 추가 시 **Rescale 금지**. 새 열이면 **전 성분 그래프**에 Plot.
 6-1. **열 문자:** `originpro` 인덱스→`A=1` 글자 변환으로 CM/CN 보고 **금지**. GUI 헤더 또는 LabTalk `name$`/`comment$`로 확인 (`ORIGIN_GUI_위탁.md` §4-3). 예: 20261115=GUI **CN**, 20261119=GUI **CO**.
 7. **Plot 색:** 같은 시료는 전 성분 그래프 **동일 색**. 한 그래프 안에서는 다른 시료와 **구분되는 색**. 금지: 노랑·형광·저채도·검정·흰색. 색 적용 후 **항상** 「바꾸고 싶으면 말해 주세요」. `ORIGIN_GUI_위탁.md` §7-4.
-8. 데이터 PC **「GC 작업해줘」** → `ORIGIN_GUI_위탁.md` §0-1 체인 전부 (시료 질문→엑셀→Comments 확인→북→Plot→색 안내→저장).
+8. 데이터 PC **「GC 작업해줘」** → `ORIGIN_GUI_위탁.md` §0-1 체인 (시료 질문→엑셀→(새 열만 Comments 확인)→북→Plot→색 안내→저장). 동일 시료 기존 열은 Comments 생략.
 9. 에이전트 GUI 클릭은 주 모니터. Origin이 주 모니터에 안 보이면 **먼저 창 포커스 → `Win+Shift+Left/Right` 등으로 주 모니터 이동을 시도**한 뒤 작업. 이동이 안 되거나 Computer Use가 막히면 LabTalk `name$`/`comment$` + 사용자 화면 확인으로 진행.
 
 ## 0. 2026-11-18 이후 — PE 폴더 · 템플릿 (우선)

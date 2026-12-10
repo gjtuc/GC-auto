@@ -61,7 +61,7 @@ python -c "from data_pc.data_pc_request import message_is_initiation; print(mess
 0. **Origin GUI 위탁** — 전문 `docs/ORIGIN_GUI_위탁.md`  
    - `DATA_PC_SKIP_ORIGIN=1` (엑셀·폴더까지; Origin COM 끄기)  
    - 처리할 메일에서 시료별 최신만 남긴 뒤 **시료 종류가 둘 이상** → **계산·G: 전에** 어느 시료인지 묻기. 답 오기 전 `.py` 계산 금지. Origin도 **시료 하나씩**  
-   - Comments는 파일명과 다를 수 있음 → **확인 후** 북시트. 새 열은 왼쪽 Comments+파일명으로 **제안**  
+   - Comments ≠ 파일명 가능. **새 열·새 시료**만 제안·확인 후 북시트. **완전 동일 시료 기존 열**은 Comments 묻지 않고 숫자만 갱신 (`ORIGIN_GUI_위탁.md` §4-2)  
    - Plot 시 **Rescale 금지**. 새 열이면 전 성분 그래프. **색**: 시료 통일·그래프 안 구분·금지색 제외 후 **「바꾸고 싶으면 말해 주세요」** (`ORIGIN_GUI_위탁.md` §7-4)  
    - 「GC 작업해줘」면 §0-1 전체를 시료 하나 단위로 이어서 진행
 1. **다른 작업보다 우선** (설명·코드 수정보다 먼저)
