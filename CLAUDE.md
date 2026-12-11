@@ -30,7 +30,7 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
 - 실험 폴더는 G:(보안 USB) 반응 루트(DRE/DRM/DRME) + 날짜 폴더.
 - 상세: [`deploy/DATA_PC_HOME_LAYOUT.md`](deploy/DATA_PC_HOME_LAYOUT.md), [`docs/DATA_PC_PATHS.md`](docs/DATA_PC_PATHS.md)
 
-**다른 저장소가 이 파일을 읽는다:** A-sentence-reading이 `gc_automation.env`의 API 키를 읽는다. `D:\GC-auto\data_pc\`를 먼저 보고, 없으면 옛 위치 `D:\.cursor\repos\GC-auto\data_pc\`를 본다. 이 파일 이름을 바꾸지 않는다.
+**다른 저장소가 이 파일을 읽는다:** A-sentence-reading(`scripts/ship_release.sh`)이 `gc_automation.env`의 API 키를 **옛 경로 `D:\.cursor\repos\GC-auto\data_pc\`로만** 읽는다. 그래서 그 경로의 연결(junction)을 지우지 않는다 — A-sentence-reading이 `D:\GC-auto`를 보도록 바뀐 뒤에 지운다. 이 파일 이름을 바꾸지 않는다.
 
 ## 3. 「GC 작업해줘」 — 차헌 PC 전체 흐름
 
