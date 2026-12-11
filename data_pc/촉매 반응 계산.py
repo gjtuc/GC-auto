@@ -43,7 +43,7 @@ class PipelineRunResult(NamedTuple):
   | PC 종류   | 권장 운영 폴더 (script_dir)                         | 비고 |
   |-----------|-----------------------------------------------------|------|
   | 은규 PC   | %USERPROFILE%\\gc-data-pc\\                         | repo에서 복사 |
-  | 차헌 PC   | {GC-auto clone}\\data_pc\\ (예: D:\\.cursor\\repos\\GC-auto\\data_pc\\) | **repo 안** 직접 실행 |
+  | 차헌 PC   | {GC-auto clone}\\data_pc\\ (예: D:\\GC-auto\\data_pc\\) | **repo 안** 직접 실행 |
   | 차완 PC   | %USERPROFILE%\\gc-data-pc-chawan\\                  | 별도 문서 |
 
   ⚠ %USERPROFILE%\\.cursor\\gc-python-cache\\ — Python __pycache__ 전용 (runtime_paths.py)

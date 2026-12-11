@@ -46,3 +46,6 @@ Desktop.ini
 .cursor/hooks/task_queue_continue.log
 .cursor/hooks/quit_cursor.log
 .cursor/hooks/_*.json
+
+# Claude Code local settings (per PC)
+.claude/settings.local.json

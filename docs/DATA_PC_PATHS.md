@@ -72,7 +72,7 @@ EXPERIMENT_DATA_ROOT = r"G:\...\은규 환경에서 보이는 실험데이터 �
 
 ```json
 "paths": {
-  "script_dir": "D:\\\\.cursor\\\\repos\\\\GC-auto\\\\data_pc",
+  "script_dir": "D:\\\\GC-auto\\\\data_pc",
   "reaction_roots_note": "DRE/DRM/DRME 실제 경로 — machine_profile 이 REACTION_ROOTS 보다 우선"
 },
 "notes": {

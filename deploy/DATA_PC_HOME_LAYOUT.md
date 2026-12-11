@@ -24,7 +24,7 @@
 | PC | script_dir (절대경로 예) | storage (PEG/KCH) |
 |----|--------------------------|-------------------|
 | **은규 PC** | `%USERPROFILE%\gc-data-pc\` | `PEG\` (Park Eungyu Gyu) |
-| **차헌 PC** | `{GC-auto clone}\data_pc\` 예: `D:\.cursor\repos\GC-auto\data_pc\` | `KCH\` (Kim Chaheon) |
+| **차헌 PC** | `{GC-auto clone}\data_pc\` 예: `D:\GC-auto\data_pc\` | `KCH\` (Kim Chaheon) |
 | **차완 PC** | `%USERPROFILE%\gc-data-pc-chawan\` | `KCH\` (processed·profile) |
 
 **script_dir** = `촉매 반응 계산.py` + `gc_automation.env` 가 있는 폴더.  
@@ -33,7 +33,7 @@
 ### 차헌 — repo 안 레이아웃 (목표)
 
 ```
-D:\.cursor\repos\GC-auto\          ← git clone (코드)
+D:\GC-auto\          ← git clone (코드)
 └── data_pc\                       ← script_dir
     ├── 촉매 반응 계산.py
     ├── runtime_paths.py
@@ -71,7 +71,7 @@ D:\.cursor\repos\GC-auto\          ← git clone (코드)
 ### 차헌 — 레거시 → repo 이전 (한 번)
 
 ```powershell
-$repo = "D:\.cursor\repos\GC-auto"   # 또는 이 PC의 GC-auto clone
+$repo = "D:\GC-auto"   # 또는 이 PC의 GC-auto clone
 $dst  = Join-Path $repo "data_pc\KCH"
 New-Item -ItemType Directory -Path "$dst\inbox","$dst\processed" -Force | Out-Null
 # 데이터만 복사 (코드 패키지 루트 복제본은 복사하지 않음)

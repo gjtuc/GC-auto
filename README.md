@@ -5,6 +5,12 @@
 
 ---
 
+## 차헌 PC — Claude로 작업
+
+차헌 PC는 Cursor 대신 Claude(Claude Code)로 작업합니다. 진입점은 [`CLAUDE.md`](CLAUDE.md) — 「GC 작업해줘」 흐름·파일 위치·Origin 규칙 요약. 마스터 규칙은 [`docs/ORIGIN_GUI_위탁.md`](docs/ORIGIN_GUI_위탁.md).
+
+---
+
 ## 은규 PC — Cursor 처음 오셨나요?
 
 **「안녕, 너는 은규 PC야. 깃허브 자료 줄게」** 만 말해도 Cursor가 진행할 수 있도록:
