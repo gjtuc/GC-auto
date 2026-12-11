@@ -23,14 +23,14 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
 
 - 모든 것을 저장소 안에 둔다: `D:\GC-auto\` (레포 밖에 운영 파일을 흩지 않는다).
   2026-12-12에 `D:\.cursor\repos\GC-auto\`에서 `D:\GC-auto\`로 옮겼다(Git 제외 파일 포함, `machine_profile.json` 경로 갱신).
-  옛 경로에는 새 위치를 가리키는 연결(junction)만 남아 있다 — 옛 경로를 쓰는 다른 저장소·바로가기용. 새 작업은 `D:\GC-auto\`에서 한다.
+  옛 경로의 연결(junction)은 지웠다. 옛 경로는 더 이상 없으니 쓰지 않는다. 새 작업은 `D:\GC-auto\`에서 한다.
 - 최신 코드를 받을 때는 `gc_git_pull.bat`을 쓴다. 그냥 `git pull`을 하면 `deploy\SYNC_STATUS.md`의 PC 동기화 기록이 갱신되지 않아 「need pull」로 남는다.
 - script_dir = `D:\GC-auto\data_pc\` — 그 안의 `KCH\`(inbox·processed), `gc_automation.env`, `KCH\machine_profile.json`은 Git 제외(비밀·로컬).
 - 레거시 `D:\.cursor\KCH`, `Desktop\.cursor\...` 복제 폴더를 script_dir로 쓰지 않는다.
 - 실험 폴더는 G:(보안 USB) 반응 루트(DRE/DRM/DRME) + 날짜 폴더.
 - 상세: [`deploy/DATA_PC_HOME_LAYOUT.md`](deploy/DATA_PC_HOME_LAYOUT.md), [`docs/DATA_PC_PATHS.md`](docs/DATA_PC_PATHS.md)
 
-**다른 저장소가 이 파일을 읽는다:** A-sentence-reading(`scripts/ship_release.sh`)이 `gc_automation.env`의 API 키를 **옛 경로 `D:\.cursor\repos\GC-auto\data_pc\`로만** 읽는다. 그래서 그 경로의 연결(junction)을 지우지 않는다 — A-sentence-reading이 `D:\GC-auto`를 보도록 바뀐 뒤에 지운다. 이 파일 이름을 바꾸지 않는다.
+**다른 저장소가 이 파일을 읽는다:** A-sentence-reading(`scripts/ship_release.sh`, `src/sentence_reading/llm/env.py` 등)이 `gc_automation.env`의 API 키를 `D:\GC-auto\data_pc\`에서 읽는다. 이 파일의 위치와 이름을 바꾸지 않는다.
 
 ## 3. 「GC 작업해줘」 — 차헌 PC 전체 흐름
 
