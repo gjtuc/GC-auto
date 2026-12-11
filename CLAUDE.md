@@ -2,8 +2,8 @@
 
 연구실 GC(가스 크로마토그래피) 자동화 저장소. 장비 PC가 GC 결과를 메일로 보내면, 데이터 PC가 메일을 받아 수율·전환율을 계산하고 엑셀·실험 폴더·Origin까지 정리한다.
 
-- 차헌 님은 Cursor에서 Claude(Claude Code)로 옮겼다. 이 파일이 Claude용 진입점이다.
-- **같은 저장소를 동료 PC(은규 PC, 차완 PC, 장비 PC)도 쓴다.** 그 PC들의 Cursor 설정인 `.cursor/` 폴더(규칙·훅)는 지우거나 고치지 않는다.
+- 이 저장소의 에이전트는 Claude(Claude Code)다. 2026-12-12에 Cursor 설정(`.cursor/` 규칙·훅, `.vscode/`)을 지우고 모든 PC를 Claude로 바꾸기로 했다. 이 파일이 모든 PC 공통 진입점이다.
+- **같은 저장소를 동료 PC(은규 PC, 차완 PC, 장비 PC)도 쓴다.** PC별 규칙은 [`docs/rules/`](docs/rules/)에 있다 — 아래 1절 표에서 PC를 판별한 뒤 해당 파일을 읽는다.
 - 상세 규칙의 원본(마스터)은 [`docs/ORIGIN_GUI_위탁.md`](docs/ORIGIN_GUI_위탁.md)다. 아래 요약과 다르면 마스터를 따르고, 차이를 차헌 님에게 알린다.
 
 ## 1. 지금 어느 PC인가 (먼저 판별)
@@ -13,9 +13,9 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
 | PC | 역할 | 실행 | 메모 |
 |----|------|------|------|
 | **차헌 PC** (`DESKTOP-290TDT4`) | 데이터 PC: 메일 → 계산 → G: → Origin | `data_pc\촉매 반응 계산.py` | 옛 차헌 데이터 PC(`DESKTOP-BFMLJ9J`)는 폐기. 그 디스크가 지금 E:로 붙어 있다 |
-| 은규 PC | 데이터 PC (연구노트, G: 안 씀) | `%USERPROFILE%\gc-data-pc\촉매 반응 계산.py` | `.cursor/rules/eungyu-pc-*.mdc` |
-| 차완 PC | Downloads xlsx → `Desktop\kier` → Origin | `scripts/run_gc_chawan.py` | `.cursor/rules/chawan-pc-entry.mdc` |
-| GC4(구 GC1)·GC2·GC3 장비 PC | GC 결과 → 메일 발송 | `gc_automation.py` | **데이터 PC에서는 `gc_automation.py` 실행 금지** |
+| 은규 PC | 데이터 PC (연구노트, G: 안 씀) | `%USERPROFILE%\gc-data-pc\촉매 반응 계산.py` | `docs/rules/EUNGYU_PC.md` |
+| 차완 PC | Downloads xlsx → `Desktop\kier` → Origin | `scripts/run_gc_chawan.py` | `docs/rules/CHAWAN_PC.md` |
+| GC4(구 GC1)·GC2·GC3 장비 PC | GC 결과 → 메일 발송 | `gc_automation.py` | `docs/rules/EQUIPMENT_PC.md`. **데이터 PC에서는 `gc_automation.py` 실행 금지** |
 
 판별 근거: `KCH\machine_profile.json`의 `role`·PC 이름, `hostname`. 확실하지 않으면 실행 전에 묻는다.
 
@@ -72,14 +72,15 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
 ## 4. Origin 화면 작업 (도구 중립)
 
 - 「Origin은 GUI로」 = **Origin 창을 기준으로 확인·조작**한다는 뜻이다. Origin 작업이 끝났다는 판단은 반드시 화면(시트 Comments·열 문자·Object Manager·선 색)으로 검증한다. COM 로그만으로 완료라고 하지 않는다.
-- Cursor 시절에는 Cursor의 Computer Use로 화면을 봤다. Claude에서는 이 PC의 화면을 보고 조작할 수 있는 도구(컴퓨터 사용 등)가 있을 때 그것을 쓴다.
+- Claude는 이 PC의 화면을 보고 조작할 수 있는 도구(컴퓨터 사용)가 있을 때 그것을 쓴다.
 - 화면 도구가 없거나 막히면(관리자 권한 실행 등) LabTalk `name$`/`comment$`로 읽고 **차헌 님 화면 확인**을 받는다.
 - 화면 도구는 주 모니터만 본다. Origin이 주 모니터에 없으면 창 포커스 후 `Win+Shift+←/→`로 주 모니터로 옮기고 작업한다.
 
 ## 5. Git 동기화 (여러 PC 공유)
 
 - 코드·문서 수정 **전**: `gc_git_status.bat`로 최신인지 확인, 뒤처졌으면 `gc_git_pull.bat` 먼저. pull 없이 대량 수정·push 금지(다른 PC 작업 유실).
-- 수정 **후**: Cursor에서는 stop 훅이 자동 commit+push 했다. Claude에는 그 훅이 없으므로 작업 끝에 `gc_git_push.bat`로 올린다(원격보다 뒤면 막힘).
+- 세션 시작 시 `.claude/settings.json`의 SessionStart 훅이 `git_auto_sync.ps1 -Mode ensure-latest`로 자동 pull 한다(main 브랜치일 때만).
+- 수정 **후**: 자동 push 훅은 없다. 변경을 commit한 뒤 `gc_git_push.bat`로 올린다(원격보다 뒤면 막힘 → `gc_git_pull.bat` 먼저).
 - 커밋 금지: `gc_automation.env`, `machine_profile.json`, 비밀번호·메일 계정 정보(`.gitignore` 준수).
 - 이 저장소는 **공개(public)** 다. 동료 이름·메일 내용·실험 데이터를 새로 올리지 않는다.
 - 상세: [`docs/GIT_AUTO_SYNC.md`](docs/GIT_AUTO_SYNC.md)
@@ -90,16 +91,17 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
 - 데이터 PC 본체: `data_pc/촉매 반응 계산.py` (`--help`로 옵션 확인), Origin 보조: `data_pc/data_pc_origin/`, 상주 감시: `data_pc/data_pc_runtime/`
 - 장비 PC 본체: `gc_automation.py`, GC4 런타임: `gc1_runtime/`
 - 테스트: 루트 `test_*.py`, `tests/`, `data_pc/test_*.py` → `python -m pytest <파일>` (Windows 실장비·Origin이 필요한 live 테스트는 이름에 `live`가 들어 있음)
-- Python 캐시는 `%USERPROFILE%\.cursor\gc-python-cache`(`PYTHONPYCACHEPREFIX`, `data_pc/runtime_paths.py`)로 간다. Cursor IDE 설정 폴더와 이름만 같다 — 지우지 않는다.
+- Python 캐시·실행 기록은 `%USERPROFILE%\.cursor\gc-python-cache`, `gc-runtime-temp`(`data_pc/runtime_paths.py`)로 간다. 이름만 `.cursor`이고 코드가 쓰는 실행 폴더다 — 지우지 않는다.
 
-## 7. Cursor 시절 파일 (동료 PC용으로 유지)
+## 7. PC별 규칙 (`docs/rules/`)
 
-| 경로 | 내용 |
+| 파일 | 대상 |
 |------|------|
-| `.cursor/rules/*.mdc` | 은규·차완·장비 PC용 진입 규칙, Origin 규칙(`origin-book-not-graph.mdc`) |
-| `.cursor/hooks.json`, `.cursor/hooks/` | Cursor 시작 시 pull, 종료 시 commit+push, 작업 큐 |
-| `.cursor/AGENT_TASK_QUEUE.md` | GC1 런타임 개편 작업 큐(완료 상태) |
-| `.vscode/settings.json` | 커밋 후 자동 push |
-| `docs/*_Cursor_시작.md`, `deploy/*_Cursor_핸드오프.md` | 동료 PC Cursor 안내 |
+| [`docs/rules/EUNGYU_PC.md`](docs/rules/EUNGYU_PC.md) | 은규 PC — 진입·「진행」 한마디 개시·이식 |
+| [`docs/rules/CHAWAN_PC.md`](docs/rules/CHAWAN_PC.md) | 차완 PC — Downloads xlsx 흐름 |
+| [`docs/rules/EQUIPMENT_PC.md`](docs/rules/EQUIPMENT_PC.md) | 장비 PC — 개시 문구 → `gc_automation.py` force |
+| [`docs/rules/ORIGIN_BOOK_RULES.md`](docs/rules/ORIGIN_BOOK_RULES.md) | 모든 데이터 PC — Origin은 북시트만, PE 폴더, 동명 북 행 수 게이트 |
 
-차헌 PC의 Claude도 이 규칙들의 내용(특히 `origin-book-not-graph.mdc`)은 참고하되, 은규 PC·장비 PC 전용 지시(「진행」 한마디에 파이프라인 자동 실행 등)는 그 PC에서만 해당한다.
+PC 온보딩 안내: [`docs/은규PC_시작.md`](docs/은규PC_시작.md), [`docs/차완PC_시작.md`](docs/차완PC_시작.md), [`deploy/GC1_핸드오프.md`](deploy/GC1_핸드오프.md)(GC1 폐기), [`deploy/GC2_핸드오프.md`](deploy/GC2_핸드오프.md).
+
+PC 전용 지시(은규 PC의 「진행」 한마디 자동 실행 등)는 그 PC에서만 적용한다. 차헌 PC는 위 3절 흐름을 따른다.

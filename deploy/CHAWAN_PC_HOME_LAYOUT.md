@@ -30,4 +30,4 @@ Desktop\kier\촉매 반응 결과\
 
 ## 설치 스크립트
 
-[`docs/차완PC_Cursor_시작.md`](../docs/차완PC_Cursor_시작.md) §2 참고.
+[`docs/차완PC_시작.md`](../docs/차완PC_시작.md) §2 참고.

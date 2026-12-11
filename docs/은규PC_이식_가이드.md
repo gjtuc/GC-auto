@@ -3,8 +3,9 @@
 > **한 줄 요약:** GitHub `gjtuc/GC-auto` 의 `data_pc/` 를 `%USERPROFILE%\gc-data-pc\` 로 복사하고,  
 > `uses_g_drive: false` 로 **G:/Wi‑Fi 게이트 없이** 15초 메일 폴링 supervisor 를 켠다.
 
-**Cursor 트리거:** 사용자가 「**이식 작업해**」「이식해」「은규 PC에서 이식 작업해」만 말해도  
-에이전트는 **본 문서 + `.cursor/rules/eungyu-pc-migration.mdc`** 를 읽고 아래를 **되묻지 않고** 진행한다.
+**Claude Code 트리거:** 사용자가 「**이식 작업해**」「이식해」「은규 PC에서 이식 작업해」만 말해도  
+에이전트는 **본 문서 + [`docs/rules/EUNGYU_PC.md`](rules/EUNGYU_PC.md)** 를 읽고 아래를 **되묻지 않고** 진행한다.  
+(Claude Code 데스크톱 앱 Code 탭에서 repo 폴더를 열거나, repo 폴더 터미널에서 `claude` 실행. repo 루트 `CLAUDE.md` 는 자동으로 읽힘.)
 
 ---
 
@@ -163,9 +164,10 @@ python "$home\촉매 반응 계산.py" --no-archive
 
 | 사용자 말 | 에이전트 |
 |-----------|----------|
-| `진행`, `시작`, `해봐` | `촉매 반응 계산.py` 1회 실행 — `eungyu-pc-initiation.mdc` |
-| `이식 작업해` | 본 가이드 전체 — `eungyu-pc-migration.mdc` |
+| `진행`, `시작`, `해봐` | `촉매 반응 계산.py` 1회 실행 — `docs/rules/EUNGYU_PC.md` |
+| `이식 작업해` | 본 가이드 전체 — `docs/rules/EUNGYU_PC.md` |
 | 코드 업데이트 | `git pull` → `port_eungyu_data_pc.ps1` 재실행 |
+| repo 수정 후 | 에이전트가 `gc_git_push.bat` 실행 (뒤처져 있으면 `gc_git_pull.bat` 먼저). 세션 시작 pull 은 SessionStart 훅(`scripts/git_auto_sync.ps1 -Mode ensure-latest`)이 자동 처리 |
 
 ---
 
@@ -209,4 +211,4 @@ python "$home\촉매 반응 계산.py" --no-archive
 
 ---
 
-*작성: 차헌 PC — 은규 PC Cursor 이식용. GitHub `gjtuc/GC-auto`.*
+*작성: 차헌 PC — 은규 PC Claude Code 이식용. GitHub `gjtuc/GC-auto`.*

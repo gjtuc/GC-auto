@@ -12,7 +12,7 @@ if not exist "%GIT%" set "GIT=git"
 "%GIT%" config core.hooksPath .githooks
 echo [OK] core.hooksPath = .githooks
 echo.
-echo Cursor 자동 동기화: .cursor/hooks.json (sessionStart=pull, stop=push)
+echo Claude 자동 동기화: .claude/settings.json (세션 시작=pull, 수정 후 gc_git_push.bat)
 echo 수동 작업 시작: gc_git_begin.bat 또는 gc_git_pull.bat
 echo 가이드: docs\GIT_AUTO_SYNC.md
 pause

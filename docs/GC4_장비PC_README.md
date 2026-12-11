@@ -79,6 +79,6 @@ GC2용 `--sequence-date` / ChemStation Data 폴더는 **GC4에서 사용하지 �
 
 ## 다음 단계
 
-1. `deploy/GC1_Cursor_핸드오프.md` — 구 GC1(현 GC4) 안정화 내역 (파일명 레거시)
+1. `deploy/GC1_핸드오프.md` — 구 GC1(현 GC4) 안정화 내역 (파일명 레거시)
 2. `docs/00_인수인계_설명.md` — 2-PC 전체 파이프라인
 3. `data_pc/` — **은규 PC**에 복사 후 Step 3·7

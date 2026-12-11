@@ -1,10 +1,11 @@
-# 은규 PC — Cursor 에이전트 온보딩 (마스터 체크리스트)
+# 은규 PC — Claude Code 에이전트 온보딩 (마스터 체크리스트)
 
 > **GitHub:** https://github.com/gjtuc/GC-auto  
 > **이 문서 한 장으로 은규 PC 세팅 전체를 진행합니다.**  
-> 차헌(김차헌)이 은규 PC Cursor에 「안녕, 너는 은규 PC야. 깃허브 자료 줄게」만 말해도, **에이전트는 본 문서를 읽고 아래 순서대로 진행**합니다.
+> 차헌(김차헌)이 은규 PC Claude Code에 「안녕, 너는 은규 PC야. 깃허브 자료 줄게」만 말해도, **에이전트는 본 문서를 읽고 아래 순서대로 진행**합니다.  
+> **열기:** Claude Code 데스크톱 앱 Code 탭에서 repo 폴더(`chemstation-gc-automation`)를 열거나, 그 폴더의 터미널에서 `claude` 실행. 에이전트는 repo 루트의 `CLAUDE.md` 를 자동으로 읽습니다.
 
-**이식만 빠르게:** 「**이식 작업해**」→ [`docs/은규PC_이식_가이드.md`](은규PC_이식_가이드.md) + `scripts/port_eungyu_data_pc.ps1` (규칙 `eungyu-pc-migration.mdc`)
+**이식만 빠르게:** 「**이식 작업해**」→ [`docs/은규PC_이식_가이드.md`](은규PC_이식_가이드.md) + `scripts/port_eungyu_data_pc.ps1` (규칙 [`docs/rules/EUNGYU_PC.md`](rules/EUNGYU_PC.md))
 
 ---
 
@@ -78,7 +79,7 @@ git pull
 
 **완료 기준:** `chemstation-gc-automation\data_pc\촉매 반응 계산.py` 존재, `git log -1` 최신.
 
-**규칙:** 수정 전·후 `git pull` / push — [`docs/GIT_AUTO_SYNC.md`](GIT_AUTO_SYNC.md), [`deploy/SYNC_STATUS.md`](../deploy/SYNC_STATUS.md)
+**규칙:** 세션 시작 시 Claude Code SessionStart 훅(`.claude/settings.json`)이 `scripts/git_auto_sync.ps1 -Mode ensure-latest` 로 자동 pull. 코드·문서 수정 후에는 에이전트가 `gc_git_push.bat` 실행 (뒤처져 있으면 `gc_git_pull.bat` 먼저) — [`docs/GIT_AUTO_SYNC.md`](GIT_AUTO_SYNC.md), [`deploy/SYNC_STATUS.md`](../deploy/SYNC_STATUS.md)
 
 ---
 
@@ -174,7 +175,7 @@ $env:COMPUTERNAME
 | `gc_assignment.equipment` | `GC1` |
 | `paths.script_dir` | `C:\Users\User\gc-data-pc` |
 
-**완료 기준:** Cursor가 「이 PC = 은규 데이터 PC」임을 파일로 구분 가능.
+**완료 기준:** 에이전트가 「이 PC = 은규 데이터 PC」임을 파일로 구분 가능.
 
 ---
 
@@ -288,7 +289,7 @@ powershell -File scripts\verify_e2e_prerequisites.ps1
 python "$env:USERPROFILE\gc-data-pc\촉매 반응 계산.py"
 ```
 
-또는 Cursor 규칙: 「진행」「시작」「해봐」→ 위 스크립트 실행.
+또는 Claude Code에 「진행」「시작」「해봐」→ 위 스크립트 실행 (규칙 [`docs/rules/EUNGYU_PC.md`](rules/EUNGYU_PC.md)).
 
 **PASS:** inbox → processed → **연구노트** 새 폴더 → `.opju` 시료 열 추가.
 
@@ -305,7 +306,7 @@ python "$env:USERPROFILE\gc-data-pc\촉매 반응 계산.py"
 | `진행`, `시작`, `해봐`, `작업`, `돌려`, `go` … | **되묻지 않고** 전체 파이프라인 실행 |
 | (명시 없음) | 아래 python 명령과 동일 |
 
-판별: `data_pc/data_pc_request.py` · 규칙 `.cursor/rules/eungyu-pc-initiation.mdc`
+판별: `data_pc/data_pc_request.py` · 규칙 [`docs/rules/EUNGYU_PC.md`](rules/EUNGYU_PC.md)
 
 ```powershell
 python "$env:USERPROFILE\gc-data-pc\촉매 반응 계산.py"
@@ -324,11 +325,11 @@ python "$env:USERPROFILE\gc-data-pc\촉매 반응 계산.py"
 
 | 상황 | 은규 PC에서 |
 |------|-------------|
-| GC1 실험 후 데이터 반영 | GC1 장비가 메일 발송 → Cursor에 「진행」 등 또는 위 스크립트 |
+| GC1 실험 후 데이터 반영 | GC1 장비가 메일 발송 → Claude Code에 「진행」 등 또는 위 스크립트 |
 | 메일 없이 xlsx만 | `--manual` |
 | 계산만 (Origin 건너뛰기) | `--no-archive` |
 | 코드 업데이트 | `git pull` → `Copy-Item` 운영본 |
-| repo 수정 후 | `git pull` 먼저 → 수정 → push |
+| repo 수정 후 | `git pull` 먼저 → 수정 → `gc_git_push.bat` |
 
 **은규 PC에서 돌리지 않음:** `gc_automation.py`, `GC1_감시시작.bat` (장비 PC)
 
@@ -395,14 +396,14 @@ python -m data_pc_runtime --script-dir $env:USERPROFILE\gc-data-pc
 
 사용자가 **「진행」「시작」「해봐」「작업」「돌려」「go」** 등 **맥락 없는 짧은 말**만 할 때:
 
-1. **작업 시작**으로 해석 (`data_pc/data_pc_request.py`, `eungyu-pc-initiation.mdc`)  
+1. **작업 시작**으로 해석 (`data_pc/data_pc_request.py`, `docs/rules/EUNGYU_PC.md`)  
 2. **되묻지 말고** 즉시 실행:
    ```powershell
    python "$env:USERPROFILE\gc-data-pc\촉매 반응 계산.py"
    ```
 3. 메일 → 계산 → 연구노트 → Origin 결과만 요약 보고  
 4. 실증·세부 확인은 사용자가 직접 — 에이전트는 실행 담당
-7. **일상 개시** — 「진행」「시작」「해봐」 등 짧은 말 → `eungyu-pc-initiation.mdc` 즉시 실행  
+7. **일상 개시** — 「진행」「시작」「해봐」 등 짧은 말 → `docs/rules/EUNGYU_PC.md` 대로 즉시 실행  
 
 ---
 
@@ -413,11 +414,12 @@ python -m data_pc_runtime --script-dir $env:USERPROFILE\gc-data-pc
 | **본 문서** | 은규 PC 마스터 체크리스트 |
 | [`docs/DATA_PC_PATHS.md`](DATA_PC_PATHS.md) | 연구노트·경로 개별 설정 |
 | [`docs/PC_NAMING.md`](PC_NAMING.md) | PC 명칭 |
-| [`deploy/STEP6_data_pc_setup.md`](../deploy/STEP6_data_pc_setup.md) | .cursor 설치 |
+| [`deploy/STEP6_data_pc_setup.md`](../deploy/STEP6_data_pc_setup.md) | 데이터 PC 설치 (Step 6) |
 | [`deploy/STEP7_gc1_calib.md`](../deploy/STEP7_gc1_calib.md) | GC1 CALIB·RT |
 | [`deploy/STEP8_e2e.md`](../deploy/STEP8_e2e.md) | E2E |
 | [`docs/GC1_장비PC_README.md`](GC1_장비PC_README.md) | 장비 PC (은규 PC 아님) |
-| [`deploy/GC1_Cursor_핸드오프.md`](../deploy/GC1_Cursor_핸드오프.md) | GC1 장비 통합 |
+| [`deploy/GC1_핸드오프.md`](../deploy/GC1_핸드오프.md) | GC1 장비 통합 |
+| [`docs/rules/EUNGYU_PC.md`](rules/EUNGYU_PC.md) | 은규 PC 에이전트 규칙 |
 
 ---
 
@@ -425,7 +427,7 @@ python -m data_pc_runtime --script-dir $env:USERPROFILE\gc-data-pc
 
 ```
 [ ] Phase 1  git clone + pull
-[ ] Phase 2  Desktop\.cursor\ + 촉매 반응 계산.py + --help
+[ ] Phase 2  gc-data-pc\ + 촉매 반응 계산.py + --help
 [ ] Phase 3  gc_automation.env (IMAP) + test_e2e_mail_auth.py
 [ ] Phase 4  machine_profile.json (data_pc, 은규)
 [ ] Phase 5  machine_profile 연구노트 경로 (G: 아님)
@@ -437,4 +439,4 @@ python -m data_pc_runtime --script-dir $env:USERPROFILE\gc-data-pc
 
 ---
 
-*작성: 차헌 PC — 은규 PC Cursor 인수인계용. GitHub `gjtuc/GC-auto` main.*
+*작성: 차헌 PC — 은규 PC Claude Code 인수인계용. GitHub `gjtuc/GC-auto` main.*

@@ -3,7 +3,7 @@
 > **마스터 운영 가이드** (2026-11-19 차헌 데이터 PC 실증·합의).  
 > 에이전트·사람 모두 이 문서를 Origin 구간 기준으로 본다.
 
-관련: [`ORIGIN_PE_FOLDER.md`](ORIGIN_PE_FOLDER.md) · [`.cursor/rules/origin-book-not-graph.mdc`](../.cursor/rules/origin-book-not-graph.mdc) · [`DATA_PC_ORIGIN_SAVE.md`](DATA_PC_ORIGIN_SAVE.md) · 매핑 `data_pc_origin/o0_mapping.py`
+관련: [`ORIGIN_PE_FOLDER.md`](ORIGIN_PE_FOLDER.md) · [`docs/rules/ORIGIN_BOOK_RULES.md`](../docs/rules/ORIGIN_BOOK_RULES.md) · [`DATA_PC_ORIGIN_SAVE.md`](DATA_PC_ORIGIN_SAVE.md) · 매핑 `data_pc_origin/o0_mapping.py`
 
 ---
 
@@ -16,18 +16,18 @@
 
 COM으로 Origin을 쓰다 **열 절단·행 밀림·축 깨짐·오삭제**가 반복되어 위탁으로 나눴다.
 
-### 0-0. 용어 — 「GUI」≠ Cursor Computer Use
+### 0-0. 용어 — 「GUI」≠ 화면 조작 도구(컴퓨터 사용)
 
 | 말 | 뜻 | GC 작업에서의 역할 |
 |----|-----|-------------------|
 | **`.py` / 파이프라인** | `촉매 반응 계산.py` 등 | 메일→계산→엑셀→G: 폴더. **여기까지가 자동 본체** |
 | **Origin GUI** | Origin **프로그램 화면** (시트·열 문자·Object Manager·그래프) | Origin 구간 **확인·조작의 기준**. 사람 눈 또는 에이전트가 화면을 보고 맞춤 |
 | **COM / originpro / LabTalk** | Origin을 코드로 읽고 쓰는 API | **보조**. 값 기입·Plot 추가 등. COM 로그만으로 “완료” 금지 |
-| **Computer Use** | Cursor의 **화면 캡처·클릭** 도구 | 에이전트가 Origin GUI를 **볼 때 쓰는 수단 중 하나**. GC 파이프라인 자체가 아님 |
+| **Computer Use** | Claude의 **화면 캡처·클릭** 도구(컴퓨터 사용) | 에이전트가 Origin GUI를 **볼 때 쓰는 수단 중 하나**. GC 파이프라인 자체가 아님 |
 
 - 「Origin은 GUI로」= **Origin 창을 기준으로 검증·조작**하라는 뜻이지, “반드시 Computer Use로만 하라”가 아님.
 - Computer Use가 되면 스크린샷으로 열 문자·Comments·Plot을 확인한다.
-- Computer Use가 **막히면** (Cursor/Origin **관리자 실행**, sidecar 거부 등) → LabTalk `name$`/`comment$` + **사용자 화면 확인**으로 검증. “스크린샷 없이 COM만 OK”는 금지.
+- Computer Use가 **막히면** (Origin **관리자 실행**, sidecar 거부 등) → LabTalk `name$`/`comment$` + **사용자 화면 확인**으로 검증. “스크린샷 없이 COM만 OK”는 금지.
 - 열 문자(CM/CN/…)는 originpro 인덱스 변환으로 추측하지 말 것 (§4-3).
 
 **검증:** Origin 작업은 **Origin GUI 기준**으로 확인한다 (시트 Comments·**열 문자**·열 위치·그래프 Object Manager·선 색).
@@ -278,7 +278,7 @@ DATA_PC_SKIP_ORIGIN=1
 | 저장 | 사용자 Ctrl+S 안내 |
 | 트리거 | 「GC 작업해줘」→ §0-1 전체 체인 |
 
-PC별 개시: 은규 → `eungyu-pc-initiation.mdc` (위탁·시료 질문 포함). GC4 장비는 변경 없음.
+PC별 개시: 은규 → `docs/rules/EUNGYU_PC.md` (위탁·시료 질문 포함). GC4 장비는 변경 없음.
 
 ---
 

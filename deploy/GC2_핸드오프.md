@@ -1,8 +1,17 @@
-# GC2 Cursor AI 핸드오프 — chemstation-gc-automation
+# GC2 핸드오프 — chemstation-gc-automation
 
-> **용도**: 이 문서 전체를 GC2/GC3 장비 PC의 Cursor AI 채팅에 붙여넣기 하세요.  
+> **용도**: 이 문서 전체를 GC2/GC3 장비 PC의 Claude Code 채팅에 붙여넣기 하세요.  
 > **작성 시점**: 2026-06-17 (GC1 최적화 baseline 기준)  
 > **작성 PC**: GC1 (박은규 운영 PC에서 작업 후 GC2로 역배포)
+
+---
+
+## Claude Code 사용 (Cursor 대체)
+
+- repo 폴더를 Claude Code로 엽니다. 데스크톱 앱 **Code** 탭에서 폴더 선택, 또는 repo 폴더 터미널에서 `claude` 실행.
+- 에이전트는 repo 루트 `CLAUDE.md`(공통 규칙)를 자동으로 읽습니다. 장비 PC 규칙은 `docs/rules/EQUIPMENT_PC.md`.
+- 화면 작업은 Claude의 computer-use 도구가 있을 때 사용합니다.
+- Git: 세션 시작 시 `.claude/settings.json`의 SessionStart 훅이 `scripts/git_auto_sync.ps1 -Mode ensure-latest`로 자동 pull 합니다. 자동 commit·push는 **없음** — 변경 후 `gc_git_push.bat` 실행 (뒤처졌으면 먼저 `gc_git_pull.bat`).
 
 ---
 
@@ -52,10 +61,10 @@ GC1 장비 PC에서 아래 기능이 **운영 검증 완료** 상태입니다.
 - **90초 reconnect debounce** (`GC1_HOTSPOT_RECONNECT_MIN_SEC=90`): 짧은 끊김=동일 세션, 길게 껐다 켜면 1회 더
 - 순간 flicker(약한 신호) 무시
 
-### Cursor 개시 → force
+### 에이전트 개시 → force
 - `gc_request.message_is_initiation()`: 「진행」「시작」「go」 등 → **force 모드** (watch·한도 무시)
-- `.cursor/rules/gc-initiation-force.mdc` alwaysApply 규칙
-- exit 0/1/2 → heartbeat 검증 후 Cursor 후속 행동
+- `docs/rules/EQUIPMENT_PC.md` 장비 PC 규칙
+- exit 0/1/2 → heartbeat 검증 후 에이전트 후속 행동
 
 ### 운영 환경 (GC1 production)
 - 핫스팟: **iPhone**
@@ -72,7 +81,7 @@ GC1 장비 PC에서 아래 기능이 **운영 검증 완료** 상태입니다.
 |------|------|------|
 | **watch** | `--watch`, `GC1_감시시작.bat` | 핫스팟 edge에서 자동 처리 |
 | **force** | `--force`, `--request`, `GC1_동작해줘.bat` | 핫스팟·메일 쿨다운 무시, 전체 pipeline |
-| **Cursor 개시** | `--user-message "진행"` | force와 동일 + heartbeat 검증 |
+| **에이전트 개시** | `--user-message "진행"` | force와 동일 + heartbeat 검증 |
 
 ### 모듈 맵
 
@@ -133,7 +142,7 @@ gc_automation.py     ← CLI 진입, watch/force/user-message 분기
 | `gc_sanitize.py` | 시료명·시퀀스 폴더 검증 |
 | `gc_kch.py` | GC2/GC3 시료명 사전 검사 |
 | `gc_instance.py` | watch PID lock |
-| `.cursor/rules/gc-initiation-force.mdc` | Cursor alwaysApply: 개시→force |
+| `docs/rules/EQUIPMENT_PC.md` | 장비 PC 규칙: 개시→force |
 | `deploy/gc_automation.env` | GC1 장비 PC 배포용 env 템플릿 |
 | `deploy/gc_automation.env.gc2` | GC2/GC3 env 템플릿 |
 | `deploy/gc_automation.env.gc1` | GC1 env 템플릿 (비밀번호 placeholder) |
@@ -178,7 +187,8 @@ python gc_automation.py --show-profile
 python gc_automation.py --force --no-email
 ```
 
-**다른 PC가 push 했으면 pull 없이 push 금지** — `deploy/SYNC_STATUS.md`
+**다른 PC가 push 했으면 pull 없이 push 금지** — `deploy/SYNC_STATUS.md`  
+Claude Code 세션 시작 시 자동 pull(SessionStart 훅). 변경 후 `gc_git_push.bat`로 직접 push.
 
 ### 6.1 GC2/GC3 장비 PC에서 baseline zip 받기 (레거시)
 
@@ -194,7 +204,7 @@ C:\Users\User\chemstation-gc-automation\deploy\GC1_baseline_chemstation-gc-autom
 - `requirements.txt`
 - `test_gc_sanitize.py`, `test_gc_force_auth.py`
 - `.env.example`
-- `.cursor/rules/gc-initiation-force.mdc`
+- `.cursor/rules/gc-initiation-force.mdc` (구 Cursor 규칙 — 옛 묶음. 현재 규칙은 `CLAUDE.md` + `docs/rules/`)
 - `deploy/` — `gc_automation.env`, `gc_automation.env.gc1`, `gc_automation.env.gc2`, `make_gc2_baseline_zip.ps1`
 
 **제외됨**: `__pycache__`, `.git`, `*.pyc`, `.gc_send_state.json`, Desktop 사용자 env, PDF/엑셀 산출물, venv, 중첩 baseline zip
@@ -334,7 +344,7 @@ REQUIRED_HOTSPOT=AndroidHotspot5841
 - tick 간격: 기본 15초
 - `REQUIRED_HOTSPOT` SSID 일치 시에만 pipeline 접근
 - 연결 **유지 중**에는 재실행 없음 (edge-trigger)
-- `MMDDHHmm.txt` heartbeat — Cursor/verify가 ±5분 검증
+- `MMDDHHmm.txt` heartbeat — 에이전트/verify가 ±5분 검증
 
 ### GC1 (iPhone)
 1. 핫스팟 **새로 연결** (`just_connected`) → `_on_hotspot_connected()`
@@ -352,7 +362,7 @@ REQUIRED_HOTSPOT=AndroidHotspot5841
 ### force (공통)
 - watch·핫스팟·메일 쿨다운 **모두 무시**
 - GC1 force: Autochro PDF 재보내기 포함 전체 pipeline
-- Cursor 개시 문구도 동일하게 force
+- 에이전트 개시 문구도 동일하게 force
 
 ---
 
@@ -397,12 +407,12 @@ python -m unittest test_gc_sanitize test_gc_force_auth test_gc_mail_cooldown -q
 | Hancom 창 잔류 | 다음 실행 블록 | `AUTOCHRO_HANCOM_WAIT_SEC`, `_wait_and_close_all_hancom_pdf()` |
 | PDF 잠금 | 저장 중 Acrobat 오류 | `GC1_PDF_READY_WAIT_SEC`, `wait_for_pdf_file_ready()` |
 | 핫스팟 flicker 중복 | 짧은 끊김을 새 세션으로 처리 | `GC1_HOTSPOT_RECONNECT_MIN_SEC=90` |
-| Cursor "진행" 무시 | 개시 문구 미인식 | `gc_request.py` + `.cursor/rules/gc-initiation-force.mdc` |
+| 에이전트 "진행" 무시 | 개시 문구 미인식 | `gc_request.py` + `docs/rules/EQUIPMENT_PC.md` |
 | 잘못된 PDF/xlsx 누적 | Autochro 제목 파싱 오류, 구버전 파일 | `cleanup_superseded_gc1_files()` |
 
 ---
 
-## 11. 앞으로 GC2 Cursor가 해야 할 일
+## 11. 앞으로 GC2 에이전트(Claude Code)가 해야 할 일
 
 1. **GC2/GC3 운영 유지** — merge 후 regression 체크리스트 통과 확인
 2. **GC1 baseline zip 관리** — `deploy\GC1_baseline_chemstation-gc-automation.zip`을 GC1 장비 PC 배포 기준으로 사용
@@ -411,7 +421,7 @@ python -m unittest test_gc_sanitize test_gc_force_auth test_gc_mail_cooldown -q
 5. **비밀번호** — env 비밀번호를 채팅/커밋에 붙이지 말 것; `deploy/*.env` 템플릿은 placeholder 사용
 6. **개시 요청** — 사용자가 「진행」「시작」만 말하면 `python gc_automation.py --user-message "..."` force 우선
 7. **문서 갱신** — 구조 변경 시 `gc_architecture.py` docstring 동기화
-8. **Git** — 이 PC에 git CLI 미설치 가능; 변경사항은 **uncommitted** 일 수 있음. GC2에서 버전 관리 시 diff 확인 후 커밋
+8. **Git** — 이 PC에 git CLI 미설치 가능; 변경사항은 **uncommitted** 일 수 있음. GC2에서 버전 관리 시 diff 확인 후 커밋. 자동 push 없음 — `gc_git_push.bat` (뒤처졌으면 먼저 `gc_git_pull.bat`)
 
 ---
 
@@ -447,7 +457,7 @@ gc_동작해줘.bat
 REM heartbeat 검증
 gc_verify.bat
 
-REM GC1 Cursor 개시
+REM GC1 에이전트 개시
 python gc_automation.py --user-message "진행"
 
 REM 개시 문구 테스트
@@ -456,4 +466,4 @@ python -c "from gc_request import message_is_initiation; print(message_is_initia
 
 ---
 
-*이 문서와 `GC1_baseline_chemstation-gc-automation.zip`을 함께 GC2 Cursor에 전달하세요.*
+*이 문서와 `GC1_baseline_chemstation-gc-automation.zip`을 함께 GC2 Claude Code에 전달하세요.*

@@ -12,7 +12,7 @@ Get-ChildItem -Path $root -File | Where-Object {
     $n -match '\.(py|bat|txt|md)$' -or $n -eq '.env.example' -or $n -eq '.gitignore'
 } | ForEach-Object { Copy-Item $_.FullName -Destination $staging }
 
-foreach ($d in @('.cursor', 'deploy', 'test_fixtures')) {
+foreach ($d in @('.claude', 'deploy', 'docs/rules', 'test_fixtures')) {
     $src = Join-Path $root $d
     if (Test-Path $src) {
         Copy-Item $src -Destination (Join-Path $staging $d) -Recurse -Force

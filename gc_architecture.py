@@ -109,7 +109,7 @@ gc_architecture.py — GC 자동화 코드베이스 개요 (실행 코드 없음
 
   GC1 장비 PC 설치: 동일 zip 또는 gc1_make_deploy_zip.bat, 32-bit Python 권장
 
-  GC2 Cursor 핸드오프: deploy\\GC2_Cursor_핸드오프.md
+  GC2 Cursor 핸드오프: deploy\\GC2_핸드오프.md
 
 =============================================================================
 [GitHub 통합 repo — gjtuc/GC-auto]

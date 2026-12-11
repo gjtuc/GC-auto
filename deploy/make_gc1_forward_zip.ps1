@@ -7,7 +7,7 @@ $dest = Join-Path $PSScriptRoot 'GC1_forward_chemstation-gc-automation.zip'
 $staging = Join-Path $env:TEMP ("gc1_forward_" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $staging -Force | Out-Null
 
-$includeDirs = @('.cursor', 'deploy')
+$includeDirs = @('.claude', 'deploy', 'docs/rules')
 
 Get-ChildItem -Path $root -File | Where-Object {
     $n = $_.Name

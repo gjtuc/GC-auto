@@ -4,7 +4,7 @@ setlocal
 cd /d "%~dp0"
 
 set "DEST=%~dp0deploy\GC1_forward_chemstation-gc-automation.zip"
-set "HANDOFF=%~dp0deploy\GC1_Cursor_핸드오프.md"
+set "HANDOFF=%~dp0deploy\GC1_핸드오프.md"
 if not exist "%~dp0deploy" mkdir "%~dp0deploy"
 
 echo.
@@ -19,18 +19,18 @@ if errorlevel 1 (
 set "DESKTOP_GC=%USERPROFILE%\Desktop\박은규\_GC자동화"
 if not exist "%DESKTOP_GC%" mkdir "%DESKTOP_GC%"
 copy /y "%DEST%" "%DESKTOP_GC%\GC1_forward_chemstation-gc-automation.zip" >nul
-copy /y "%HANDOFF%" "%DESKTOP_GC%\GC1_Cursor_핸드오프.md" >nul
+copy /y "%HANDOFF%" "%DESKTOP_GC%\GC1_핸드오프.md" >nul
 
 echo.
 echo  [완료] %DEST%
 echo  [복사] %DESKTOP_GC%\GC1_forward_chemstation-gc-automation.zip
-echo  [복사] %DESKTOP_GC%\GC1_Cursor_핸드오프.md
+echo  [복사] %DESKTOP_GC%\GC1_핸드오프.md
 echo.
 echo  GC1 장비 PC에서:
 echo    1. 위 zip + 핸드오프 md 전달
 echo    2. zip 풀기 -^> C:\Users\User\chemstation-gc-automation
 echo    3. Desktop\박은규\gc_automation.env 유지 (덮어쓰지 않음)
 echo    4. gc1_setup.bat
-echo    5. GC1_Cursor_핸드오프.md 전체를 GC1 Cursor에 붙여넣기
+echo    5. GC1_핸드오프.md 전체를 GC1 Cursor에 붙여넣기
 echo.
 pause

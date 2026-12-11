@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   [LLM/에이전트]
-    사용자가 Cursor에서 「이식 작업해」만 말해도 eungyu-pc-migration.mdc 가
+    사용자가 Claude에게 「이식 작업해」만 말해도 `docs/rules/EUNGYU_PC.md` 가
     본 스크립트를 실행한다.
 
     하는 일:

@@ -1,9 +1,5 @@
----
-description: 차완 PC 세션 — 「차완 PC야」「GC 작업해줘」→ Downloads xlsx 파이프라인
-alwaysApply: false
----
 
-# 차완 PC (데이터 PC) — Cursor 진입
+# 차완 PC (데이터 PC) — Claude 진입
 
 ## 트리거
 
@@ -12,7 +8,7 @@ alwaysApply: false
 
 ## 즉시 할 일
 
-1. **`docs/차완PC_Cursor_시작.md`** 읽기
+1. **`docs/차완PC_시작.md`** 읽기
 2. `git pull` (chemstation-gc-automation)
 3. Downloads — **3시간 이내** GC xlsx 자동 선택 규칙 적용
 4. **`python scripts/run_gc_chawan.py`** 실행

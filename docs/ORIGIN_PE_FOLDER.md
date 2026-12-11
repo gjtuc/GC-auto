@@ -1,7 +1,7 @@
 # Origin PE 폴더 — 반응×장비 + 최신 opju 템플릿
 
 > 확인·수동 정리: 2026-11-18 (차헌 데이터 PC).  
-> 관련 규칙: `.cursor/rules/origin-book-not-graph.mdc`  
+> 관련 규칙: `docs/rules/ORIGIN_BOOK_RULES.md`  
 > **잠정 운영 (마스터):** 엑셀까지 자동 · Origin GUI 위탁·Comments·Plot·시료 단위 — [`ORIGIN_GUI_위탁.md`](ORIGIN_GUI_위탁.md)
 
 ---
@@ -85,4 +85,4 @@
 | `data_pc_origin/o5_match.py` | pe_folder 필터 매칭 |
 | `data_pc_origin/o5_duplicate_books.py` | 폴더 범위 행 수 게이트 |
 | `촉매 반응 계산.py` | 교차 템플릿 복사 · `update_origin(..., reaction/equipment)` |
-| `.cursor/rules/origin-book-not-graph.mdc` | 북시트만 쓰기 · 레거시 A/AB 참고 |
+| `docs/rules/ORIGIN_BOOK_RULES.md` | 북시트만 쓰기 · 레거시 A/AB 참고 |
