@@ -22,13 +22,16 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
 ## 2. 차헌 PC — 파일 위치
 
 - 모든 것을 저장소 안에 둔다: `D:\GC-auto\` (레포 밖에 운영 파일을 흩지 않는다).
-  2026-12 전에는 `D:\.cursor\repos\GC-auto\`였다.
+  **PC 폴더를 옮기기 전까지는 `D:\.cursor\repos\GC-auto\`가 실제 위치다.** 2026-12-11 기준 `D:\GC-auto\`는 비어 있다.
+  작업 전에 어느 쪽에 저장소가 있는지 확인하고, 아래 `D:\GC-auto\` 경로는 그 위치로 바꿔 읽는다.
+  옮길 때는 Git 제외 파일(`gc_automation.env`, `KCH\`)도 함께 옮기고 `KCH\machine_profile.json`의 `script_dir`을 새 경로로 고친다.
+- 최신 코드를 받을 때는 `gc_git_pull.bat`을 쓴다. 그냥 `git pull`을 하면 `deploy\SYNC_STATUS.md`의 PC 동기화 기록이 갱신되지 않아 「need pull」로 남는다.
 - script_dir = `D:\GC-auto\data_pc\` — 그 안의 `KCH\`(inbox·processed), `gc_automation.env`, `KCH\machine_profile.json`은 Git 제외(비밀·로컬).
 - 레거시 `D:\.cursor\KCH`, `Desktop\.cursor\...` 복제 폴더를 script_dir로 쓰지 않는다.
 - 실험 폴더는 G:(보안 USB) 반응 루트(DRE/DRM/DRME) + 날짜 폴더.
 - 상세: [`deploy/DATA_PC_HOME_LAYOUT.md`](deploy/DATA_PC_HOME_LAYOUT.md), [`docs/DATA_PC_PATHS.md`](docs/DATA_PC_PATHS.md)
 
-**다른 저장소가 이 파일을 읽는다:** A-sentence-reading이 `D:\GC-auto\data_pc\gc_automation.env`의 API 키를 읽는다. 이 파일의 위치·이름을 바꾸지 않는다.
+**다른 저장소가 이 파일을 읽는다:** A-sentence-reading이 `gc_automation.env`의 API 키를 읽는다. `D:\GC-auto\data_pc\`를 먼저 보고, 없으면 옛 위치 `D:\.cursor\repos\GC-auto\data_pc\`를 본다. 이 파일 이름을 바꾸지 않는다.
 
 ## 3. 「GC 작업해줘」 — 차헌 PC 전체 흐름
 
