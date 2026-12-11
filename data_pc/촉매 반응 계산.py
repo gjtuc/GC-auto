@@ -3606,10 +3606,14 @@ def force_process_latest_gc_mails(
     auto_archive=True,
     skip_origin=None,
     days=30,
+    sample_name=None,
+    require_sample_choice=True,
 ):
     """
     읽음·처리 로그 무시 — 시료별 **최신** GC 메일 첨부를 IMAP 에서 받아 강제 재처리.
     identity_keys: None 이면 .gc_mail_received.json 등록 시료만 대상.
+    sample_name: 주면 그 시료만 (`--sample-name`).
+    require_sample_choice: 시료 지정 없이 둘 이상이면 G: 쓰기 전에 멈춘다 (`--all-samples` 이면 False).
     """
     skip_origin = _skip_origin_enabled(skip_origin)
     target_keys = set(identity_keys or [])
@@ -3649,6 +3653,15 @@ def force_process_latest_gc_mails(
         jobs = [j for j in jobs if j["identity_str"] in target_keys]
         if not jobs:
             print("       → 대상 시료의 GC 메일을 찾지 못했습니다.")
+            return PipelineRunResult(0)
+        if sample_name and str(sample_name).strip():
+            jobs = _filter_jobs_by_sample_query(jobs, sample_name)
+            if not jobs:
+                print(f"\n[오류] --sample-name 에 맞는 시료 없음: {sample_name!r}")
+                return PipelineRunResult(0)
+        elif require_sample_choice and len(jobs) > 1:
+            # WHY: 시료 지정 없이 전부 재처리하면 G: xlsx 를 한꺼번에 덮어쓴다
+            _print_sample_choice_required(jobs)
             return PipelineRunResult(0)
 
         ordered = _sort_parallel_work_jobs(jobs, _parallel_origin_window_sec())
@@ -3970,6 +3983,8 @@ if __name__ == "__main__":
             opju_path=args.opju,
             auto_archive=not args.no_archive and args.opju is None,
             skip_origin=skip_origin,
+            sample_name=args.sample_name,
+            require_sample_choice=not args.all_samples,
         )
         sys.exit(0 if result.workflow_count >= 0 else 1)
 
