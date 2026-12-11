@@ -251,23 +251,6 @@ def update_from_dataframe(
         reaction_type=reaction_type,
         equipment=equipment,
     )
-    # region agent log
-    from data_pc_origin.agent_debug_log import agent_dbg
-
-    agent_dbg(
-        "H3",
-        "o9_facade.py:update_from_dataframe",
-        "origin_job_context",
-        {
-            "opju": opju_path,
-            "sample_head": (sample_name or "")[:100],
-            "identity_key": list(identity_key) if identity_key else None,
-            "pe_folder": ctx.pe_folder,
-            "row_count": dataframe_row_count(ctx.df),
-            "mapping_cols": list(ctx.mapping.keys()),
-        },
-    )
-    # endregion
     origin_log(f"job start opju={opju_path!r}", log_fn=log_fn)
     probe = probe_opju_path(opju_path) if not skip_gate else None
     runner = job_runner if job_runner is not None else run_sample_job
@@ -405,20 +388,6 @@ def update_from_dataframe(
         )
     except Exception:
         pass
-    # region agent log
-    agent_dbg(
-        "H1",
-        "o9_facade.py:update_from_dataframe",
-        "origin_job_done",
-        {
-            "ok": job.ok,
-            "updated_count": job.updated_count,
-            "row_count": job.row_count,
-            "warnings": [w.code for w in job.warnings],
-            "col_idx": job.col_idx,
-        },
-    )
-    # endregion
     return OriginUpdateResult(
         ok=job.ok,
         sheets_updated=job.updated_count,

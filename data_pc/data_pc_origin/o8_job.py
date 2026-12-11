@@ -63,28 +63,10 @@ def run_writes(
     skip_equipment_day_guard: bool = False,
 ) -> Tuple[int, Optional[int], List[OriginWarning]]:
     """O8-J-04/05 — resolve col once · per-mapping write."""
-    from data_pc_origin.agent_debug_log import agent_dbg
 
     pe_folder = getattr(ctx, "pe_folder", "") or ""
     hits, misses = resolve_worksheets(op, ctx.mapping, ctx.df, pe_folder=pe_folder or None)
     warnings = list(report_missing(misses))
-    # region agent log
-    agent_dbg(
-        "H1",
-        "o8_job.py:run_writes",
-        "worksheet_resolve",
-        {
-            "opju": ctx.opju_path,
-            "sample_head": (ctx.sample_name or "")[:100],
-            "pe_folder": pe_folder,
-            "row_count": dataframe_row_count(ctx.df),
-            "df_cols": list(getattr(ctx.df, "columns", [])),
-            "hits": list(hits.keys()),
-            "misses": misses,
-            "mapping_size": len(ctx.mapping),
-        },
-    )
-    # endregion
     try:
         from gc_run_evidence import origin_step
 
@@ -136,14 +118,6 @@ def run_writes(
                     skip_equipment_day_guard=skip_equipment_day_guard,
                 )
             except OriginColumnGuardError as exc:
-                # region agent log
-                agent_dbg(
-                    "H4",
-                    "o8_job.py:run_writes",
-                    "equipment_day_guard_block",
-                    {"detail": str(exc.guard.question)[:200]},
-                )
-                # endregion
                 warnings.append(
                     OriginWarning("equipment_day_guard", exc.guard.question)
                 )
@@ -192,33 +166,7 @@ def run_writes(
                 )
             except Exception:
                 pass
-            # region agent log
-            agent_dbg(
-                "H1",
-                "o8_job.py:run_writes",
-                "wrote_metric",
-                {
-                    "df_col": df_col,
-                    "origin_kw": origin_kw,
-                    "col_idx": sheet_col,
-                    "sheet_count": len(wks_list),
-                    "verify_err": verify_err,
-                },
-            )
-            # endregion
 
-    # region agent log
-    agent_dbg(
-        "H1",
-        "o8_job.py:run_writes",
-        "run_writes_done",
-        {
-            "updated": updated,
-            "col_idx": col_idx,
-            "warnings": [w.code for w in warnings],
-        },
-    )
-    # endregion
     try:
         from gc_run_evidence import origin_step
 
