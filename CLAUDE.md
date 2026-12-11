@@ -21,13 +21,14 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
 
 ## 2. 차헌 PC — 파일 위치
 
-- 모든 것을 저장소 안에 둔다: `D:\.cursor\repos\GC-auto\` (레포 밖에 운영 파일을 흩지 않는다).
-- script_dir = `D:\.cursor\repos\GC-auto\data_pc\` — 그 안의 `KCH\`(inbox·processed), `gc_automation.env`, `KCH\machine_profile.json`은 Git 제외(비밀·로컬).
+- 모든 것을 저장소 안에 둔다: `D:\GC-auto\` (레포 밖에 운영 파일을 흩지 않는다).
+  2026-12 전에는 `D:\.cursor\repos\GC-auto\`였다.
+- script_dir = `D:\GC-auto\data_pc\` — 그 안의 `KCH\`(inbox·processed), `gc_automation.env`, `KCH\machine_profile.json`은 Git 제외(비밀·로컬).
 - 레거시 `D:\.cursor\KCH`, `Desktop\.cursor\...` 복제 폴더를 script_dir로 쓰지 않는다.
 - 실험 폴더는 G:(보안 USB) 반응 루트(DRE/DRM/DRME) + 날짜 폴더.
 - 상세: [`deploy/DATA_PC_HOME_LAYOUT.md`](deploy/DATA_PC_HOME_LAYOUT.md), [`docs/DATA_PC_PATHS.md`](docs/DATA_PC_PATHS.md)
 
-**다른 저장소가 이 파일을 읽는다:** A-sentence-reading과 stock이 `D:\.cursor\repos\GC-auto\data_pc\gc_automation.env`의 API 키를 읽는다. 이 파일의 위치·이름을 바꾸지 않는다.
+**다른 저장소가 이 파일을 읽는다:** A-sentence-reading이 `D:\GC-auto\data_pc\gc_automation.env`의 API 키를 읽는다. 이 파일의 위치·이름을 바꾸지 않는다.
 
 ## 3. 「GC 작업해줘」 — 차헌 PC 전체 흐름
 
@@ -40,7 +41,7 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
    - 차헌 님이 폐기했다고 한 실험은 메일을 읽음 처리하고 작업 목록에서 뺀다.
 2. **계산·엑셀·G:** (자동, `.py`)
    ```powershell
-   cd D:\.cursor\repos\GC-auto\data_pc
+   cd D:\GC-auto\data_pc
    python "촉매 반응 계산.py" --no-origin --sample-name "<시료 일부>"
    ```
    - `--no-origin` = `DATA_PC_SKIP_ORIGIN=1` (차헌 env에 이미 1). Origin은 COM으로 자동 처리하지 않는다 — COM이 열 절단·행 밀림·축 깨짐·오삭제를 반복했다.
