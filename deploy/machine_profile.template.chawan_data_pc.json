@@ -39,6 +39,6 @@
   "notes": {
     "pc_naming": "차완 PC (role=data_pc). GC2 **장비** PC(GC8860)와 별개.",
     "origin_chain": "1) reaction_roots 비어 있을 때 origin_seed_dre 로 첫 폴더 2) 이후 DRE 최신 폴더 복사",
-    "doc": "docs/차완PC_Cursor_시작.md"
+    "doc": "docs/차완PC_시작.md"
   }
 }

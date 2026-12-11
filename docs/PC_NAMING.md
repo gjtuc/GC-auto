@@ -24,7 +24,7 @@
 
 GC2는 차헌·차완이 **같은 장비 PC**를 씀. Cursor「차완」「차헌」으로 작업자 전환 → `gc_operator.py` / `.gc_operator.json`.
 
-**차완 PC** (`DESKTOP-N89C874`) = GC8860과 **별개** 업무 PC. Downloads xlsx → `Desktop\kier\촉매 반응 결과` → Origin. [`docs/차완PC_Cursor_시작.md`](차완PC_Cursor_시작.md)
+**차완 PC** (`DESKTOP-N89C874`) = GC8860과 **별개** 업무 PC. Downloads xlsx → `Desktop\kier\촉매 반응 결과` → Origin. [`docs/차완PC_시작.md`](차완PC_시작.md)
 
 ## PC 종류 (4종)
 

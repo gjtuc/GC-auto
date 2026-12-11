@@ -166,7 +166,7 @@ if (Test-Path "$env:USERPROFILE\Desktop\.cursor") {
 
 ## 7. 관련 문서
 
-- `docs/은규PC_Cursor_시작.md` — 은규 PC 마스터 체크리스트  
+- `docs/은규PC_시작.md` — 은규 PC 마스터 체크리스트  
 - `docs/DATA_PC_PATHS.md` — reaction_roots 상세  
 - `docs/PC_NAMING.md` — PC 명칭  
 - `deploy/STEP6_data_pc_setup.md` — 차헌 PC (Desktop\.cursor) 설치

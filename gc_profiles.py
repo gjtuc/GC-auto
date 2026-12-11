@@ -324,7 +324,7 @@ def migrate_gc1_runtime_layout(excel_output_dir: str) -> int:
             moved += 1
         except OSError:
             pass
-    for extra_name in ("GC1_baseline_chemstation-gc-automation.zip", "GC2_Cursor_핸드오프.md"):
+    for extra_name in ("GC1_baseline_chemstation-gc-automation.zip", "GC2_핸드오프.md"):
         src = os.path.join(data_root, extra_name)
         dst = os.path.join(runtime, extra_name)
         if os.path.isfile(src):

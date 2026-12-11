@@ -1,7 +1,3 @@
----
-description: 맥락 없는 시작/진행/go → GC force 즉시 실행
-alwaysApply: true
----
 
 # GC 개시 요청 → force
 
@@ -17,10 +13,10 @@ alwaysApply: true
 - `코드 수정해줘`, `watch 재시작`, `설명해`, 경로·파일·에러 등 **기술 맥락**이 섞인 메시지
 - 판별: `gc_request.message_is_initiation()` / `python -c "from gc_request import message_is_initiation; print(...)"`
 
-## Cursor 에이전트 동작
+## 에이전트(Claude) 동작
 
 **[LLM] 은규 PC 우선:** `%USERPROFILE%\gc-data-pc\` 가 있으면 **본 규칙 대신**
-`.cursor/rules/eungyu-pc-initiation.mdc` 적용 — `촉매 반응 계산.py` 실행.  
+`docs/rules/EUNGYU_PC.md` 적용 — `촉매 반응 계산.py` 실행.  
 `gc_automation.py` 는 **장비 PC 전용**, 은규 PC에서 실행 금지.
 
 ### GC4 장비 PC (구 GC1, Autochro)

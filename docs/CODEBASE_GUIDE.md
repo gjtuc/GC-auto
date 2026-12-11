@@ -1,7 +1,7 @@
 # 코드베이스 가이드 — 다른 PC에서 처음 열 때
 
 > **GitHub:** https://github.com/gjtuc/GC-auto  
-> **은규 PC 처음:** [`docs/은규PC_Cursor_시작.md`](은규PC_Cursor_시작.md)  
+> **은규 PC 처음:** [`docs/은규PC_시작.md`](은규PC_시작.md)  
 > **로컬 clone 예:** `C:\Users\User\chemstation-gc-automation`
 
 ---
@@ -143,7 +143,7 @@ pull 없이 push하면 다른 PC의 최신 수정이 **덮어씌워지거나 유
 - **상세:** [`docs/SYNC_TRACKING.md`](SYNC_TRACKING.md)
 - **자동 파이프라인:** [`docs/GIT_AUTO_SYNC.md`](GIT_AUTO_SYNC.md)
 - `scripts/git_auto_sync.ps1` — 공통 엔진
-- `.cursor/hooks/` — sessionStart(pull) + stop(push)
+- `.claude/settings.json` — Claude 세션 시작 시 pull (push는 `gc_git_push.bat`)
 
 ---
 
@@ -192,8 +192,8 @@ git pull
 | 문서 | 내용 |
 |------|------|
 | `docs/00_인수인계_설명.md` | 2-PC 파이프라인 (차헌→은규) |
-| `deploy/GC1_Cursor_핸드오프.md` | GC1 통합 체크리스트 |
-| `deploy/GC2_Cursor_핸드오프.md` | GC2 역배포 |
+| `deploy/GC1_핸드오프.md` | GC1 통합 체크리스트 |
+| `deploy/GC2_핸드오프.md` | GC2 역배포 |
 | `deploy/ROADMAP.md` | Step 6~9 남은 일 |
 | `deploy/STEP8_e2e.md` | **E2E** GC1 메일 → 데이터 PC → G: → Origin |
 | `deploy/STEP9_gc2_pc.md` | **차헌 GC2** git pull + 회귀 테스트 |

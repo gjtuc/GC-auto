@@ -1,7 +1,3 @@
----
-description: Origin은 북시트만 쓴다. PE는 반응×장비(DRE-GC3 등). 템플릿은 메일/최신 opju(반응 교차 가능). 레거시 A/AB는 폴더 정리 전 참고.
-alwaysApply: true
----
 
 # Origin — 북시트만 쓴다. PE는 반응×장비
 
@@ -13,7 +9,7 @@ alwaysApply: true
 ## 위탁·주의 (2026-11-19) — 상세는 `ORIGIN_GUI_위탁.md`
 
 1. 엑셀·폴더까지 `.py` (`DATA_PC_SKIP_ORIGIN=1`). Origin 북시트·Plot은 **Origin 화면(GUI)으로 확인**. 일상 `update_origin` COM 끄기.  
-   **「GUI」≠ Cursor Computer Use.** Computer Use는 에이전트가 화면을 볼 때 쓰는 **수단**일 뿐. GC 자동 본체는 `.py`.  
+   **「GUI」≠ 화면 조작 도구.** Claude의 컴퓨터 사용(화면 도구)은 에이전트가 화면을 볼 때 쓰는 **수단**일 뿐. GC 자동 본체는 `.py`.  
    COM/LabTalk 보조 후에도 **Origin 창 기준** 검증 (Comments·열 문자·Object Manager·선 색). COM 로그만으로 완료 금지.  
    Computer Use가 관리자 실행 등으로 막히면 LabTalk `name$`/`comment$` + 사용자 화면 확인 (`ORIGIN_GUI_위탁.md` §0-0).
 2. 엑셀 열↔북 Long Name은 `o0_mapping`. 반응·장비는 PE `DRE-GC3`/`DRME-GC3`. 북시트만 (`pages("w")`).

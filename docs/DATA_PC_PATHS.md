@@ -105,4 +105,4 @@ G:\연구소\실험\실험데이터\촉매 반응\DRME 반응 (C2H6+CH4)
 - [ ] `REACTION_ROOTS` 를 **은규 G: 실측 경로**와 일치시켰는지 (차헌 경로 무단 가정 금지)  
 - [ ] 3~4단계 전 SecuYouSB·Origin(은규 PC) 확인  
 
-관련 문서: `deploy/STEP6_data_pc_setup.md`, `deploy/STEP8_e2e.md`, `.cursor/rules/data-pc-custom-paths.mdc`
+관련 문서: `deploy/STEP6_data_pc_setup.md`, `deploy/STEP8_e2e.md`, `CLAUDE.md`

@@ -1,7 +1,8 @@
-# 차완 PC — Cursor 온보딩 (마스터 체크리스트)
+# 차완 PC — Claude Code 온보딩 (마스터 체크리스트)
 
 > **GitHub:** https://github.com/gjtuc/GC-auto  
-> **「차완 PC야」「GC 작업해줘」** → 본 문서 + `scripts/run_gc_chawan.py`
+> **「차완 PC야」「GC 작업해줘」** → 본 문서 + `scripts/run_gc_chawan.py` (규칙 [`docs/rules/CHAWAN_PC.md`](rules/CHAWAN_PC.md))  
+> **열기:** Claude Code 데스크톱 앱 Code 탭에서 repo 폴더(`chemstation-gc-automation`)를 열거나, 그 폴더의 터미널에서 `claude` 실행. 에이전트는 repo 루트의 `CLAUDE.md` 를 자동으로 읽습니다.
 
 ---
 
@@ -97,7 +98,7 @@ python scripts\run_gc_chawan.py
 python scripts\run_gc_chawan.py --file "C:\Users\User\Downloads\....xlsx"
 ```
 
-또는 Cursor: **「GC 작업해줘」**
+또는 Claude Code에: **「GC 작업해줘」**
 
 ---
 
@@ -120,6 +121,7 @@ python scripts\run_gc_chawan.py --file "C:\Users\User\Downloads\....xlsx"
 | [`docs/CHAWAN_PC_PATHS.md`](CHAWAN_PC_PATHS.md) | kier 경로 |
 | [`deploy/CHAWAN_PC_HOME_LAYOUT.md`](../deploy/CHAWAN_PC_HOME_LAYOUT.md) | gc-data-pc-chawan 레이아웃 |
 | [`docs/PC_NAMING.md`](PC_NAMING.md) | 차완 PC vs GC8860 |
+| [`docs/rules/CHAWAN_PC.md`](rules/CHAWAN_PC.md) | 차완 PC 에이전트 규칙 |
 
 ---
 

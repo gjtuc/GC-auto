@@ -259,7 +259,7 @@ PASS 후 차헌에게 전달:
 
 1. `https://github.com/gjtuc/GC-auto`
 2. `deploy/STEP9_gc2_pc.md`
-3. `deploy/GC2_Cursor_핸드오프.md` (상세 회귀 표)
+3. `deploy/GC2_핸드오프.md` (상세 회귀 표)
 
 ---
 

@@ -1,6 +1,6 @@
 # GitHub 자동 동기화 — 모든 PC 공통
 
-> **한 줄:** 작업 시작 = 최신본 pull · 작업 끝 = GitHub auto push  
+> **한 줄:** 시작 = 최신본 pull · 작업 끝 = GitHub auto push  
 > **PC 명칭:** [`PC_NAMING.md`](PC_NAMING.md)
 
 ---
@@ -8,18 +8,20 @@
 ## 파이프라인 (자동)
 
 ```
-[Cursor 채팅/Agent 시작]
-    sessionStart hook → scripts/git_auto_sync.ps1 -Mode ensure-latest
+[Claude Code 세션 시작]
+    SessionStart hook (.claude/settings.json) → scripts/git_auto_sync.ps1 -Mode ensure-latest
     → fetch → 뒤처지면 pull --rebase → sync_registry pull
 
-[코드 수정 · Agent 작업]
+[코드 수정 · 에이전트 작업]
 
-[Agent 종료]
-    stop hook → scripts/git_auto_sync.ps1 -Mode stop
-    → (필요 시 pull) → commit → sync_registry push → push origin main
+    (main 브랜치일 때만. 작업 브랜치에서는 건너뜀)
+
+[수정 끝 — 에이전트가 직접 실행]
+    git commit → gc_git_push.bat → scripts/git_auto_sync.ps1 -Mode push
+    → (뒤처지면 막힘: gc_git_pull.bat 먼저) → push origin main → sync_registry push
 ```
 
-**수동으로 할 때** (Cursor 없이 PowerShell만 쓸 때):
+**수동으로 할 때** (Claude 없이 PowerShell만 쓸 때):
 
 | 시점 | 명령 |
 |------|------|
@@ -45,7 +47,7 @@ gc_git_pull.bat          # sync_registry\{COMPUTERNAME}.json 생성
 gc_git_status.bat        # deploy\SYNC_STATUS.md — 내 PC [OK] latest
 ```
 
-`.cursor/hooks.json` 은 **repo에 포함** — Cursor로 이 폴더를 열면 hook 자동 적용.
+`.claude/settings.json` 은 **repo에 포함** — Claude Code로 이 폴더를 열면 세션 시작 pull 훅이 자동 적용. (예전 Cursor의 「종료 시 자동 push」 훅은 옮기지 않았다. 수정 후 `gc_git_push.bat`.)
 
 ---
 
@@ -56,7 +58,7 @@ gc_git_status.bat        # deploy\SYNC_STATUS.md — 내 PC [OK] latest
 | GC1 장비 PC | `Desktop\박은규\machine_profile.json` | `Desktop\박은규\gc_automation.env` |
 | GC2/GC3 장비 PC | `Desktop\KCH\machine_profile.json` | `Desktop\KCH\gc_automation.env` |
 | 은규 PC | `gc-data-pc\PEG\machine_profile.json` | `gc-data-pc\gc_automation.env` |
-| 차헌 PC | `Desktop\.cursor\KCH\machine_profile.json` | `Desktop\.cursor\gc_automation.env` |
+| 차헌 PC | `D:\GC-auto\data_pc\KCH\machine_profile.json` | `D:\GC-auto\data_pc\gc_automation.env` |
 
 ---
 
@@ -74,8 +76,7 @@ gc_git_status.bat        # deploy\SYNC_STATUS.md — 내 PC [OK] latest
 | 파일 | 역할 |
 |------|------|
 | `scripts/git_auto_sync.ps1` | **공통 엔진** (pull / push / stop / ensure-latest) |
-| `.cursor/hooks/session_start_git_pull.ps1` | Cursor 시작 시 pull |
-| `.cursor/hooks/auto_git_sync.ps1` | Cursor 종료 시 push |
+| `.claude/settings.json` | Claude Code 세션 시작 시 pull (SessionStart 훅) |
 | `scripts/sync_registry.ps1` | PC별 pull/push 시각 → `SYNC_STATUS.md` |
 | `gc_git_pull.bat` / `gc_git_push.bat` | 수동 동기화 |
 | `gc_git_begin.bat` | 작업 시작 (pull + status) |
@@ -87,16 +88,16 @@ gc_git_status.bat        # deploy\SYNC_STATUS.md — 내 PC [OK] latest
 
 | 로그 | 위치 |
 |------|------|
-| Agent 종료 push | `.cursor/hooks/auto_git_sync.log` |
-| 세션 시작 pull | `.cursor/hooks/session_start_git.log` |
+| `-Mode stop` (commit+push) | `logs/git_auto_sync.log` (Git 제외) |
+| 세션 시작 pull | 출력 없음(-Quiet) — 문제 시 `gc_git_status.bat` |
 
 push 실패 시: GitHub 로그인(`gh auth` / Git Credential Manager) 확인.
 
 ---
 
-## Cursor Agent 규칙
+## 에이전트 규칙
 
-`.cursor/rules/git-auto-sync.mdc` — Agent가 코드 수정 전 pull·종료 시 push 하도록 안내.
+`CLAUDE.md` §5 — 에이전트가 코드 수정 전 pull, 수정 후 `gc_git_push.bat` 하도록 안내.
 
 ---
 
@@ -105,6 +106,6 @@ push 실패 시: GitHub 로그인(`gh auth` / Git Credential Manager) 확인.
 1. `gc_git_pull.bat` — 최신 코드 + hook 수신  
 2. `gc_git_init.bat` — 1회  
 3. `gc_git_status.bat` — `[OK] latest` 확인  
-4. 이후 Cursor Agent 사용 시 **자동** sessionStart/stop 동기화
+4. 이후 Claude Code로 이 폴더를 열면 세션 시작 시 **자동** pull, 수정 후 `gc_git_push.bat`
 
 상세 PC 목록: `deploy/sync_registry/EXPECTED_PCS.json`

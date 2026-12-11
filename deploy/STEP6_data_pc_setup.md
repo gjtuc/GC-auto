@@ -113,7 +113,7 @@ powershell -File C:\Users\User\chemstation-gc-automation\scripts\verify_data_pc_
 1. SecuYouSB 로그인 후 G: 에서 은규가 쓰는 DRE / DRM / DRME 루트 확인  
 2. `Desktop\.cursor\촉매 반응 계산.py` 의 `REACTION_ROOTS`, `EXPERIMENT_DATA_ROOT` 수정  
 3. (권장) `KCH\machine_profile.json` `notes.g_drive_layout` 에 실제 경로 메모  
-4. 상세: **`docs/DATA_PC_PATHS.md`**, Cursor 규칙 **`.cursor/rules/data-pc-custom-paths.mdc`**
+4. 상세: **`docs/DATA_PC_PATHS.md`**, Cursor 규칙 **`CLAUDE.md`**
 
 **완료 기준:** `--no-archive` 계산 후, G: 로그인 상태에서 3단계가 **은규 경로**에 폴더를 만들 수 있음 (또는 경로 확인 전까지 2단계만 PASS).
 

@@ -20,8 +20,8 @@ data_pc_request.py — 은규 PC / 차헌 PC 개시 요청 판별
   판별 로직은 장비 PC `gc_request.py` 와 **동일 키워드** (연구실 통일).
   장비 PC force: gc_automation.py — **은규 PC에서 실행 금지**
 
-  Cursor 규칙: `.cursor/rules/eungyu-pc-initiation.mdc` (일상 개시)
-               `.cursor/rules/eungyu-pc-migration.mdc` (이식 작업)
+  Cursor 규칙: `docs/rules/EUNGYU_PC.md` (일상 개시)
+               `docs/rules/EUNGYU_PC.md` (이식 작업)
 
   이식 트리거: "이식 작업해", "이식해" → message_is_migration() → port_eungyu_data_pc.ps1
   문서: docs/은규PC_이식_가이드.md

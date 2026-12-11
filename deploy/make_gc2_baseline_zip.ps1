@@ -8,9 +8,9 @@ $staging = Join-Path $env:TEMP ("gc2_baseline_" + [guid]::NewGuid().ToString('N'
 New-Item -ItemType Directory -Path $staging -Force | Out-Null
 
 $includeNames = @(
-    '*.py', '*.bat', '*.txt', '*.md', '*.mdc', '.env.example', '.gitignore'
+    '*.py', '*.bat', '*.txt', '*.md', '.env.example', '.gitignore'
 )
-$includeDirs = @('.cursor', 'deploy')
+$includeDirs = @('.claude', 'deploy', 'docs/rules')
 
 Get-ChildItem -Path $root -File | Where-Object {
     $n = $_.Name

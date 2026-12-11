@@ -4,7 +4,7 @@ gc1_runtime.layer0_blocked — PART6 BLOCKED -> agent_queue_state (T96)
 
 설계: ``deploy/GC1_RUNTIME_DESIGN_PART6_RETRY.md`` BLOCKED 절
 데이터: ``deploy/gc1_blocked_policy.json``
-Hook: ``.cursor/hooks/agent_queue_lib.py`` — ``status=blocked`` 이면 followup 없음
+(옛 Cursor 작업 큐 훅용. 훅은 2026-12 삭제 — GC1 폐기로 코드만 남김)
 
 에이전트·스크립트가 실장비·Origin·G: 등 **사람 개입**이 필요할 때
 ``apply_agent_queue_blocked()`` 로 상태 파일만 갱신 (코드 큐 자동 진행 중단).

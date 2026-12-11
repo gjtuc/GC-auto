@@ -68,7 +68,7 @@ def resolve_paths() -> tuple[Path, Path, Path]:
     if not script.is_file():
         raise FileNotFoundError(
             f"촉매 반응 계산.py 없음: {script}\n"
-            "docs/차완PC_Cursor_시작.md §2 설치 참고"
+            "docs/차완PC_시작.md §2 설치 참고"
         )
     return home, profile, downloads
 

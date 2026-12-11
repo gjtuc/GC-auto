@@ -101,6 +101,12 @@ function Invoke-RegistryCommitPush {
 
 function EnsureLatest {
     param([string]$Git, [string]$Root, [string]$By)
+    # 작업 브랜치(PR용)에서는 건드리지 않는다 — main에서만 자동 pull
+    $branch = (& $Git -C $Root rev-parse --abbrev-ref HEAD 2>$null)
+    if ($branch -ne 'main') {
+        Write-Info "[git_auto_sync] On branch '$branch' (not main) - skip auto pull." 'Yellow'
+        return 0
+    }
     $behind = Get-BehindCount -Git $Git -Root $Root
     if ($behind -le 0) {
         Write-Info '[git_auto_sync] Already latest with origin/main.' 'Green'
@@ -227,7 +233,8 @@ switch ($Mode) {
         exit 0
     }
     'stop' {
-        $log = Join-Path $root '.cursor\hooks\auto_git_sync.log'
+        $logDir = Join-Path $root 'logs'; New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+        $log = Join-Path $logDir 'git_auto_sync.log'
         exit (Invoke-StopSync -Git $git -Root $root -LogFile $log)
     }
 }

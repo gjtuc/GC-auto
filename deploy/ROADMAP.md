@@ -7,7 +7,7 @@
 - [x] **Step 3** — `data_pc/` (촉매 반응 계산.py, KCH, env 예시)
 - [x] **Step 4** — README·docs·Step 가이드 통합
 - [x] **Step 5** — `.gitignore` 점검, auto-sync hook
-- [ ] **Step 6 (은규 PC)** — [`docs/은규PC_Cursor_시작.md`](../docs/은규PC_Cursor_시작.md) Phase 1~8
+- [ ] **Step 6 (은규 PC)** — [`docs/은규PC_시작.md`](../docs/은규PC_시작.md) Phase 1~8
 - [x] **Step 7 (CALIB)** — GC1 표준가스 CALIB repo 반영 (`GC1_CALIB_READY=True`, 2026-06 은규)
 - [ ] **Step 7 (실측)** — RT 검증 + 은규 PC `--no-archive` ([`deploy/STEP7_gc1_calib.md`](STEP7_gc1_calib.md))
 

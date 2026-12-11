@@ -33,6 +33,6 @@
     "pc_naming": "차완 PC (role=data_pc). GC8860 **장비** PC와 별개.",
     "gc2_equipment_pc": "GC2 장비 PC — GC8860, 차헌·차완 공동 사용",
     "origin_chain": "Downloads 초안 opju 1회 시드 → 이후 DRE 최신 폴더 복사 반복",
-    "doc": "docs/차완PC_Cursor_시작.md"
+    "doc": "docs/차완PC_시작.md"
   }
 }

@@ -1,12 +1,23 @@
-# GC1 Cursor AI 핸드오프 — chemstation-gc-automation (GC2 → GC1 forward)
+# GC1 핸드오프 — chemstation-gc-automation (GC2 → GC1 forward)
+
+> **2026-12 기준: GC1 장비(현재 명칭 GC4, Autochro)는 사실상 퇴역.** 아래 내용은 기록용으로 유지합니다.
 
 > **GitHub 업로드 출처: GC2/GC3 장비 PC (kimcha) — 2026-06-18**  
 > Repo `https://github.com/gjtuc/GC-auto` 의 초기 push는 **GC2/GC3 장비 PC**에서 수행 (`gjtuc` 계정).  
 > **GC1 장비 PC에서 올린 것이 아님.** GC1은 이 repo를 clone/pull 하여 **통합·배포**합니다.
 
-> **용도**: 이 문서 전체를 **GC1 장비 PC(박은규)** Cursor AI 채팅에 붙여넣기 하세요.  
+> **용도**: 이 문서 전체를 **GC1 장비 PC(박은규)** Claude Code 채팅에 붙여넣기 하세요.  
 > **작성 시점**: 2026-06-18  
 > **작성 PC**: GC2 (kimcha) — GC1 baseline 수신·merge·운영 검증·추가 수정 후 GC1에 재배포
+
+---
+
+## Claude Code 사용 (Cursor 대체)
+
+- repo 폴더를 Claude Code로 엽니다. 데스크톱 앱 **Code** 탭에서 폴더 선택, 또는 repo 폴더 터미널에서 `claude` 실행.
+- 에이전트는 repo 루트 `CLAUDE.md`(공통 규칙)를 자동으로 읽습니다. 장비 PC 규칙은 `docs/rules/EQUIPMENT_PC.md`.
+- 화면 작업은 Claude의 computer-use 도구가 있을 때 사용합니다.
+- Git: 세션 시작 시 `.claude/settings.json`의 SessionStart 훅이 `scripts/git_auto_sync.ps1 -Mode ensure-latest`로 자동 pull 합니다. 자동 commit·push는 **없음** — 변경 후 `gc_git_push.bat` 실행 (뒤처졌으면 먼저 `gc_git_pull.bat`).
 
 ---
 
@@ -54,7 +65,7 @@ GC1 Autochro→PDF→엑셀→메일 **핵심 로직(`gc_autochro`, `gc_gc1`)은
 - **메일**: 네이버 SMTP
 
 ### GC1 watch (2026-06 업데이트)
-- 핫스팟 **iPhone** 연결 edge → **Cursor 에이전트「동작해」** 또는 **OCR force 폴백**
+- 핫스팟 **iPhone** 연결 edge → **AI 에이전트「동작해」**(구 Cursor 에이전트 → 현재 Claude Code) 또는 **OCR force 폴백**
 - **30분** reconnect / 에이전트 쿨다운 (`GC1_HOTSPOT_RECONNECT_MIN_SEC=1800`)
 - 자동화 파일: `Desktop\박은규\_GC자동화\` — 데이터(xlsx·pdf)는 `박은규` 루트만
 - 상세: **`deploy/GC1_FEAT_2026-06.md`**, `deploy/GC1_DATA_FOLDER_LAYOUT.md`
@@ -108,7 +119,7 @@ GC2가 GC1 baseline을 merge한 뒤 **실운영·테스트**하면서 넣은 개
 ### 3.6 자동 메일 한도 정책 (`gc_state.py`)
 - **GC1**: 쿨다운·슬롯 없음 — 핫스팟 **세션당 1회** 자동 처리·메일
 - **GC2/GC3**: **3시간 쿨다운 슬롯 1/1** (`AUTO_MAIL_COOLDOWN_HOURS`, 기본 3) — SMTP 발송+검증 성공 후 0/1
-- `force`(`GC1_동작해줘.bat`, Cursor 「진행」)는 쿨다운·슬롯 무시
+- `force`(`GC1_동작해줘.bat`, Claude Code 「진행」)는 쿨다운·슬롯 무시
 
 ### 3.7 GC2 전용 코드는 GC1 실행 경로에서 호출 안 함
 - `gc_chemstation.py`, `gc_chem32.py` — GC1 profile에서 미사용
@@ -121,9 +132,10 @@ GC2가 GC1 baseline을 merge한 뒤 **실운영·테스트**하면서 넣은 개
 | 파일 | 용도 |
 |------|------|
 | `GC1_forward_chemstation-gc-automation.zip` | 통합 코드 (~50개 파일) |
-| `GC1_Cursor_핸드오프.md` | **이 문서** — GC1 Cursor에 붙여넣기 |
+| `GC1_핸드오프.md` | **이 문서** — GC1 Claude Code에 붙여넣기 |
 
-**zip 포함**: Python 전부, bat, `gc_watchdog.py`, `gc_work_job.py`, `.cursor/rules`, `deploy/*.env.gc1` 템플릿  
+**zip 포함**: Python 전부, bat, `gc_watchdog.py`, `gc_work_job.py`, `.cursor/rules`(구 Cursor 규칙 — 옛 묶음), `deploy/*.env.gc1` 템플릿  
+**현재 규칙**: `CLAUDE.md` + `docs/rules/` (zip 안의 `.cursor/rules`는 쓰지 않음)  
 **zip 제외**: 비밀번호 env, `__pycache__`, `.gc_send_state.json`, PDF/엑셀 산출물
 
 ---
@@ -206,7 +218,7 @@ AUTOCHRO_DATA_NAME=260616dre(3)ni-ce
 
 ---
 
-## 7. Watch / force / Cursor 개시 (GC1)
+## 7. Watch / force / 에이전트 개시 (GC1)
 
 ### watch (`GC1_감시시작.bat`)
 1. iPhone 핫스팟 **새로 연결** → Autochro export + PDF + 엑셀 + 메일
@@ -215,13 +227,13 @@ AUTOCHRO_DATA_NAME=260616dre(3)ni-ce
 4. heartbeat: 바탕화면 `MMDDHHmm.txt` ±5분
 5. 멈춤 3분 → watchdog 자동 재시작
 
-### force (`GC1_동작해줘.bat` 또는 Cursor)
+### force (`GC1_동작해줘.bat` 또는 Claude Code)
 ```bat
 python gc_automation.py --user-message "진행"
 ```
 - 핫스팟·한도 무시, 전체 pipeline
 - exit 0 = 성공 / 1 = heartbeat 수리 필요 / 2 = 개시 문구 아님
-- `.cursor/rules/gc-initiation-force.mdc` — 「시작」「진행」「go」 등 → force
+- `docs/rules/EQUIPMENT_PC.md` — 「시작」「진행」「go」 등 → force
 
 ---
 
@@ -257,7 +269,7 @@ gc_automation.py     ← CLI
 
 ---
 
-## 10. GC1 Cursor에 붙여넣을 짧은 버전
+## 10. GC1 Claude Code에 붙여넣을 짧은 버전
 
 ```
 chemstation-gc-automation 통합 repo — GC1 장비 PC(박은규) forward 배포.
@@ -272,7 +284,7 @@ gc1_setup.bat → --show-profile gc1 확인.
 신규/강화: gc_work_job.py, gc_watchdog.py, pending 메일 자동재시도, 중복 watch 자동종료.
 GC1 핵심(gc_autochro, gc_gc1)은 baseline 그대로.
 
-상세: deploy\GC1_Cursor_핸드오프.md
+상세: deploy\GC1_핸드오프.md
 ```
 
 ---
