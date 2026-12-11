@@ -3,10 +3,8 @@ import os
 import tempfile
 import unittest
 
-from gc_autochro import (
-    resolve_analysis_method_mtd_path,
-    tree_label_matches_data_name,
-)
+from gc_autochro import resolve_analysis_method_mtd_path
+from gc1_runtime.layer0_data import tree_label_matches_data_name
 
 
 class TestGcAutochroPrep(unittest.TestCase):

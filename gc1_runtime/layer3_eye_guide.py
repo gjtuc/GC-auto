@@ -413,7 +413,7 @@ class AutochroStepEye:
 
     def verify_tree_data_name(self, data_name: str, *, step_id: str) -> bool:
         """분석목록 왼쪽 트리 OCR — 제어목록 데이터명과 일치."""
-        from gc_autochro import tree_label_matches_data_name
+        from gc1_runtime.layer0_data import tree_label_matches_data_name
 
         try:
             text = self.ocr_region("left_analysis_tree", label=f"{step_id}_tree")
