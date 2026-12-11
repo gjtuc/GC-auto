@@ -48,6 +48,12 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
    ```
    - `--no-origin` = `DATA_PC_SKIP_ORIGIN=1` (차헌 env에 이미 1). Origin은 COM으로 자동 처리하지 않는다 — COM이 열 절단·행 밀림·축 깨짐·오삭제를 반복했다.
    - 끝의 「메일 다시 확인 Enter/q」 입력 대기는 비대화형에서 exit 1이 날 수 있다(본 작업 실패와 무관할 수 있음).
+   - **이미 처리한 메일로 다시 돌릴 때(`--force-mail`, 테스트 포함)** — G: 엑셀을 덮어쓰는 작업이다.
+     - 반드시 `--sample-name "<시료>"`로 **한 시료만** 지정한다. 어느 시료인지는 차헌 님에게 먼저 묻는다.
+     - 먼저 `--force-mail`만(시료 지정 없이) 돌려 시료 목록이 나오고 멈추는지 본다. 목록 없이 처리를 시작하는 코드(2026-12-12 이전, PR #16 전)면 쓰지 않는다.
+     - 끝나면 출력의 「N/N건 반영」이 1/1인지, G: 반응 루트에 새 폴더가 생기지 않았는지 확인한다.
+     - 2026-12-12에 이 옵션이 `--sample-name`을 무시해 G: 엑셀 5개를 두 번 덮어쓰고 지운 폴더를 다시 만들었다.
+   - `--all-samples`는 차헌 님이 「전부」라고 할 때만 쓴다.
 3. **Origin 파일(opju)** — 메일 기준 가장 최근에 받은 Origin 파일을 찾아 이번 반응 실험 폴더에 복사·저장한 뒤 수정한다. 한 opju 안에 여러 반응을 함께 둔다. 프로젝트 폴더(PE) 트리는 `{반응}-{장비}`(예: `DRME-GC3`, `DRE-GC3`). 레거시 `Folder1`/A 계열은 정리 대상. 상세: [`docs/ORIGIN_PE_FOLDER.md`](docs/ORIGIN_PE_FOLDER.md)
 4. **북시트 숫자** — 그래프가 아니라 **북시트에만** 넣는다. 엑셀 열 ↔ 북 Long Name 매핑은 `data_pc/data_pc_origin/o0_mapping.py`(`DEFAULT_ORIGIN_MAPPING`). 같은 PE·같은 Long Name 북이 둘이고 행 수가 같으면 양쪽, 다르면 멈춘다.
 5. **Comments(코멘트)와 열**
