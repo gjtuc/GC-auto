@@ -1,6 +1,6 @@
 # PC sync status (auto-generated - do not edit)
 
-> Updated: 2026-12-11 00:06:58 | HEAD: `4e64d72` | auto: sync DESKTOP-290TDT4 @ 2026-12-11 00:06:47
+> Updated: 2026-12-12 17:07:08 | HEAD: `e36f6597` | Merge pull request #17 from gjtuc/docs/claude-md-junction-removed
 
 ## Summary (see docs/SYNC_TRACKING.md for Korean)
 
@@ -11,7 +11,7 @@
 | `DESKTOP-MBGSSME` | gc4_pc | DESKTOP-MBGSSME\User @ 2026-07-02T00:21:27+09:00 | `f21dd44` | DESKTOP-MBGSSME\은규 @ 2026-07-01T19:50:13+09:00 | `43419e8` | [WARN] need pull |
 | `DESKTOP-N89C874` | data_pc | - | - | - | - | [MISSING] run gc_git_pull.bat once |
 | `DESKTOP-XXXXXXX` | data_pc | - | - | - | - | [MISSING] run gc_git_pull.bat once |
-| `GC8860` | gc2_pc | GC8860\차헌 @ 2026-08-17T21:11:02+09:00 | `1a2eefc` | GC8860\차헌 @ 2026-08-17T21:10:12+09:00 | `adf711d` | [WARN] need pull |
+| `GC8860` | gc2_pc | GC8860\차헌 @ 2026-08-17T21:11:02+09:00 | `1a2eefc` | GC8860\차헌 @ 2026-12-12T17:07:08+09:00 | `e36f6597` | [OK] latest |
 
 ## Commands
 - Start work: `gc_git_pull.bat`
