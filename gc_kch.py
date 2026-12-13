@@ -58,7 +58,7 @@ def format_watch_sample_name_required_message(
     suggested_name: str = "",
 ) -> str:
     """
-    watch·바탕화면 heartbeat — 시료명은 사용자 확인 후 지정.
+    watch·heartbeat(MMDDHHmm.txt) — 시료명은 사용자 확인 후 지정.
     suggested_name 이 있으면 폴더 정규화 기본값을 안내한다.
     """
     if new_injection_detected:

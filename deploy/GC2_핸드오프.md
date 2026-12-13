@@ -344,7 +344,7 @@ REQUIRED_HOTSPOT=AndroidHotspot5841
 - tick 간격: 기본 15초
 - `REQUIRED_HOTSPOT` SSID 일치 시에만 pipeline 접근
 - 연결 **유지 중**에는 재실행 없음 (edge-trigger)
-- `MMDDHHmm.txt` heartbeat — 에이전트/verify가 ±5분 검증
+- `MMDDHHmm.txt` heartbeat (`Desktop\KCH` 안, 2026-12 부터. 예전엔 바탕화면) — 에이전트/verify가 ±5분 검증
 
 ### GC1 (iPhone)
 1. 핫스팟 **새로 연결** (`just_connected`) → `_on_hotspot_connected()`

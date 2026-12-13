@@ -108,7 +108,7 @@ gc_install_autostart.bat
 |------|------|
 | 수동 처리 (force) | `Desktop\KCH\GC3_동작해줘.bat` 또는 `gc_동작해줘.bat` |
 | 감시 시작 | `GC3_감시시작.bat` / `gc_start_watch.bat` |
-| 정상 여부 | `GC3_상태확인.bat` / `gc_verify.bat` (바탕화면 `MMDDHHmm.txt` ±5분) |
+| 정상 여부 | `GC3_상태확인.bat` / `gc_verify.bat` (`바탕화면\KCH\MMDDHHmm.txt` ±5분) |
 | 감시 중지 | `gc_stop_watch.bat` |
 
 동작 요약:

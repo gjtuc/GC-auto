@@ -162,7 +162,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="TEXT",
         help=(
             "에이전트(Claude)용. 맥락 없는 개시 문구면 force 우선 → "
-            f"바탕화면 MMDDHHmm.txt ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증. "
+            f"heartbeat MMDDHHmm.txt(GC2/GC3: Desktop\\KCH) ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증. "
             "exit 0/1/2"
         ),
     )
@@ -332,7 +332,7 @@ def submit_force_request(config: AppConfig, script_dir: str, trigger_text: str) 
 
 def verify_system_health() -> int:
     """
-    [2단계] GC 전체 OK 여부 — **오직** 바탕화면 MMDDHHmm.txt ±5분.
+    [2단계] GC 전체 OK 여부 — **오직** heartbeat MMDDHHmm.txt ±5분 (GC2/GC3: Desktop\\KCH).
 
     --watch가 돌면 gc_status.py 가 1분마다 06151513.txt 처럼
     파일 이름을 현재 시각으로 바꿉니다. 이름이 5분 이상 밀리면 watch 멈춤으로 봅니다.
@@ -407,7 +407,7 @@ def handle_user_message(text: str, config: AppConfig) -> int:
     force_config = config_for_user_request(config, request) if request else force_config_from(config)
     submit_force_request(force_config, SCRIPT_DIR, trigger)
 
-    print(f"[2/2] 바탕화면 MMDDHHmm.txt ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증")
+    print(f"[2/2] heartbeat MMDDHHmm.txt ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증")
     deadline = time.time() + 90
     check = verify_desktop_heartbeat(HEARTBEAT_TOLERANCE_MINUTES)
     while not check.ok and time.time() < deadline:

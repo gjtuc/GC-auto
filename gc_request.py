@@ -24,7 +24,7 @@ gc_request.py — 사용자 개시 요청 판별 (--user-message / --request)
 [에이전트 종료 코드] (gc_automation.handle_user_message)
 =============================================================================
 
-  0 … force + 바탕화면 MMDDHHmm ±5분 OK  → 에이전트 추가 작업 불필요
+  0 … force + heartbeat MMDDHHmm ±5분 OK  → 에이전트 추가 작업 불필요
       (GC2: 「차완」「차헌」작업자 전환만 해도 0)
   1 … force 했지만 heartbeat FAIL        → watch 재시작 등 수리
   2 … 개시 문구 아님                     → 일반 에이전트 대화

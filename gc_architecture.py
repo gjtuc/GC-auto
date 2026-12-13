@@ -95,7 +95,7 @@ gc_architecture.py — GC 자동화 코드베이스 개요 (실행 코드 없음
   Desktop\\박은규\\.gc_send_state.json
   Desktop\\박은규\\.gc_watch_status.json
   Desktop\\박은규\\GC_감시_상태.txt
-  Desktop\\박은규\\MMDDHHmm.txt  (watch heartbeat, GC2/GC3 Desktop 루트도)
+  Desktop\\박은규\\MMDDHHmm.txt  (watch heartbeat. GC2/GC3 는 Desktop\\KCH\\MMDDHHmm.txt)
 
 =============================================================================
 [배포]

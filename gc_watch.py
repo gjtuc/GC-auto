@@ -26,7 +26,7 @@ gc_watch.py — --watch 핫스팟 감시 루프
   1) Wi-Fi SSID 확인 — REQUIRED_HOTSPOT 과 일치할 때만 ChemStation/Report 접근
   2) GC2/GC3: Wi-Fi 유지 중에도 새 acam/Report·pending 메일 있으면 처리
      GC1: 핫스pot edge 또는 유지 중 CRM/PDF 갱신 시에만 처리
-  3) 바탕화면 MMDDHHmm.txt 갱신 — **Wi-Fi 연결 중만** (gc_status ±5분 검증)
+  3) heartbeat MMDDHHmm.txt 갱신 (GC2/GC3: Desktop\\KCH) — **Wi-Fi 연결 중만** (gc_status ±5분 검증)
 
 =============================================================================
 [GC2/GC3 vs GC1 — 자동 메일·트리거]
@@ -92,7 +92,7 @@ from gc_state import (
     should_retry_gc1_pdf,
     try_pending_email_retry,
 )
-from gc_status import StatusReporter
+from gc_status import StatusReporter, get_desktop_dir
 from gc_watch_log import install_watch_console_tee
 from gc_wifi import (
     check_runtime_gate,
@@ -168,8 +168,8 @@ class WatchRunner:
         print(f"[안내] 핫스팟 감시 시작 — {interval}초 간격, SSID: {self.config.required_ssid}")
         print(f"       {mail_rule}")
         print(f"       순간 끊김({reconnect_sec}초 미만 재연결) — 동일 세션, 중복 없음")
-        print(f"       바탕화면 확인: MMDDHHmm.txt (핫스팟 연결 중에만 갱신)")
-        print(f"       수동 force: gc_동작해줘.bat 또는 Cursor")
+        print(f"       heartbeat 확인: {get_desktop_dir()}\\MMDDHHmm.txt (핫스팟 연결 중에만 갱신)")
+        print(f"       수동 force: gc_동작해줘.bat 또는 에이전트(Claude)")
 
         self._publish("starting", "감시 시작됨")
 

@@ -1,19 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-gc_status.py — 감시 상태 표시 (KCH TXT/JSON + 바탕화면 MMDDHHmm.txt)
+gc_status.py — 감시 상태 표시 (KCH TXT/JSON + heartbeat MMDDHHmm.txt, GC2/GC3 는 KCH 폴더)
 
 =============================================================================
-[바탕화면 MMDDHHmm.txt — GC 전체 OK 판정]
+[heartbeat MMDDHHmm.txt — GC 전체 OK 판정]
+  위치: GC2/GC3 = Desktop\\KCH (KCH 없거나 GC_HEARTBEAT_ON_DESKTOP=1 이면 바탕화면),
+        GC4 = 박은규\\_GC자동화, 그 밖 = 바탕화면
 =============================================================================
 
-  --watch 가 **필수 핫스팟에 연결된 동안만** 바탕화면 파일 이름을 현재 시각으로
+  --watch 가 **필수 핫스팟에 연결된 동안만** heartbeat 파일 이름을 현재 시각으로
   바꿉니다. Wi-Fi 미연결·다른 SSID 이면 파일명은 멈춘 채 유지됩니다.
 
     예) 2026-06-15 15:13 + 핫스팟 OK → 06151513.txt
 
   **다른 PC에서 확인할 때는 이것만 보면 됩니다:**
 
-    1) 바탕화면에 8자리.txt (06151513.txt) 가 있는가?
+    1) 위 위치에 8자리.txt (06151513.txt) 가 있는가?
     2) 파일명 시각 ↔ 지금 시각 차이가 ±5분 이내인가?
 
     OK  → watch + 핫스팟 + 자동화 준비 완료 (에이전트 추가 작업 불필요)
@@ -53,10 +55,11 @@ _last_desktop_heartbeat_path: str | None = None
 
 def get_desktop_dir() -> str:
     """
-    heartbeat txt 폴더.
+    heartbeat txt 폴더 (이름은 예전 그대로 ``get_desktop_dir``).
 
-    GC1: ``박은규\\_GC자동화`` (자동화 전용 — 데이터 xlsx·pdf 와 분리).
-    GC2/GC3: Windows 사용자 바탕화면 (OneDrive 등 포함).
+    GC1/GC4: ``박은규\\_GC자동화`` (자동화 전용 — 데이터 xlsx·pdf 와 분리).
+    GC2/GC3: ``Desktop\\KCH`` (EXCEL_OUTPUT_DIR). 2026-12 부터 바탕화면 대신 KCH.
+             KCH 폴더가 없거나 env ``GC_HEARTBEAT_ON_DESKTOP=1`` 이면 예전처럼 바탕화면.
     """
     from gc_identity import is_autochro_instance
     from gc_profiles import gc_runtime_dir, resolve_gc_instance
@@ -65,6 +68,28 @@ def get_desktop_dir() -> str:
     excel_out = os.getenv("EXCEL_OUTPUT_DIR", "").strip()
     if is_autochro_instance(instance) and excel_out:
         return gc_runtime_dir(excel_out, gc_instance=instance)
+    kch = _kch_heartbeat_dir(instance, excel_out)
+    if kch:
+        return kch
+    return get_user_desktop_dir()
+
+
+def _kch_heartbeat_dir(instance: str, excel_out: str) -> Optional[str]:
+    """GC2/GC3 heartbeat 를 둘 KCH 폴더. 해당 없으면 None (→ 바탕화면)."""
+    if instance not in ("gc2", "gc3"):
+        return None
+    if os.getenv("GC_HEARTBEAT_ON_DESKTOP", "").strip().lower() in ("1", "true", "yes"):
+        return None
+    from gc_config import EXCEL_OUTPUT_DIR
+
+    kch = os.path.normpath(excel_out or EXCEL_OUTPUT_DIR)
+    if not os.path.isdir(kch):
+        return None
+    return kch
+
+
+def get_user_desktop_dir() -> str:
+    """Windows 사용자 바탕화면 (OneDrive 등 포함)."""
     if sys.platform == "win32":
         try:
             import ctypes
@@ -99,15 +124,42 @@ def _sync_last_heartbeat_path_from_disk() -> None:
         _last_desktop_heartbeat_path = latest
 
 
-def _cleanup_stale_desktop_heartbeats(desktop: str, keep_path: str) -> None:
-    """현재 heartbeat 1개만 남기고 나머지 MMDDHHmm.txt / GC_중지_*.txt 삭제."""
+HEARTBEAT_CONTENT_PREFIX = "GC 자동 감시"
+
+
+def _file_is_our_heartbeat(path: str) -> bool:
+    """watch 가 쓴 heartbeat 인지 (첫 줄이 'GC 자동 감시…'). 사용자 파일 오삭제 방지."""
+    try:
+        if os.path.getsize(path) > 8192:
+            return False
+        with open(path, encoding="utf-8", errors="ignore") as fh:
+            return fh.readline().lstrip("\ufeff").startswith(HEARTBEAT_CONTENT_PREFIX)
+    except OSError:
+        return False
+
+
+def _is_dedicated_heartbeat_dir(path: str) -> bool:
+    """바탕화면이 아닌 폴더(KCH 등)인지 — 이런 곳에선 내용까지 확인한 뒤에만 지운다."""
+    return os.path.normcase(os.path.abspath(path)) != os.path.normcase(
+        os.path.abspath(get_user_desktop_dir())
+    )
+
+
+def _cleanup_stale_desktop_heartbeats(desktop: str, keep_path: str, *, strict: bool | None = None) -> None:
+    """현재 heartbeat 1개만 남기고 나머지 MMDDHHmm.txt / GC_중지_*.txt 삭제.
+
+    strict (기본: 바탕화면이 아닌 폴더면 True) — KCH 처럼 다른 파일이 섞인 폴더에서는
+    첫 줄이 heartbeat 문구인 파일만 지운다 (예: 사용자가 둔 20261207.txt 보호).
+    """
+    if strict is None:
+        strict = _is_dedicated_heartbeat_dir(desktop)
     try:
         for entry in os.scandir(desktop):
             if not entry.is_file():
                 continue
             if entry.path == keep_path:
                 continue
-            if _is_desktop_heartbeat_file(entry.name):
+            if _is_desktop_heartbeat_file(entry.name) and (not strict or _file_is_our_heartbeat(entry.path)):
                 try:
                     os.remove(entry.path)
                 except OSError:
@@ -120,7 +172,7 @@ class StatusReporter:
     """
     --watch 루프에서 매 tick 마다 상태를 갱신하는 클래스.
 
-    한 곳에서 KCH 상세 TXT, JSON, 바탕화면 시각 파일을 함께 업데이트합니다.
+    한 곳에서 KCH 상세 TXT, JSON, heartbeat 시각 파일을 함께 업데이트합니다.
     """
 
     def __init__(
@@ -163,7 +215,7 @@ class StatusReporter:
         last_action: str | None = None,
         sequence_folder: str | None = None,
     ) -> None:
-        """상태 갱신 — JSON/TXT는 매 tick, 바탕화면 heartbeat는 wifi_ready 일 때만."""
+        """상태 갱신 — JSON/TXT는 매 tick, heartbeat MMDDHHmm.txt 는 wifi_ready 일 때만."""
         now = datetime.now()
         heartbeat = now.strftime("%Y-%m-%d %H:%M:%S")
         payload = {
@@ -254,7 +306,7 @@ def _update_desktop_heartbeat(
     status_code: str | None = None,
 ) -> None:
     """
-    바탕화면 MMDDHHmm.txt — **GC 전체 OK 검증의 유일한 근거**.
+    heartbeat MMDDHHmm.txt (GC2/GC3: Desktop\\KCH) — **GC 전체 OK 검증의 유일한 근거**.
 
     필수 핫스팟 연결 + alive 일 때만 매 tick:
       · 06151513.txt 처럼 파일 **이름**을 현재 시각으로 rename
@@ -345,6 +397,15 @@ def _update_desktop_heartbeat(
 
     _last_desktop_heartbeat_path = new_path
     _cleanup_stale_desktop_heartbeats(desktop, keep_path=new_path)
+    _cleanup_old_desktop_location(desktop, keep_path=new_path)
+
+
+def _cleanup_old_desktop_location(heartbeat_dir: str, keep_path: str) -> None:
+    """heartbeat 가 KCH 로 옮겨졌으면 바탕화면에 남은 예전 MMDDHHmm.txt 등을 지운다."""
+    user_desktop = get_user_desktop_dir()
+    if os.path.normcase(os.path.abspath(user_desktop)) == os.path.normcase(os.path.abspath(heartbeat_dir)):
+        return
+    _cleanup_stale_desktop_heartbeats(user_desktop, keep_path=keep_path, strict=False)
 
 
 @dataclass
@@ -388,12 +449,15 @@ def _minute_delta(a: datetime, b: datetime) -> float:
 
 
 def find_latest_desktop_heartbeat_file() -> Optional[str]:
-    """바탕화면에서 가장 최근 MMDDHHmm.txt (GC_중지_ 제외)."""
+    """heartbeat 폴더(GC2/GC3=KCH, GC4=_GC자동화)에서 가장 최근 MMDDHHmm.txt (GC_중지_ 제외)."""
     desktop = get_desktop_dir()
+    strict = _is_dedicated_heartbeat_dir(desktop)
     candidates = []
     try:
         for entry in os.scandir(desktop):
             if entry.is_file() and DESKTOP_HEARTBEAT_RE.match(entry.name):
+                if strict and not _file_is_our_heartbeat(entry.path):
+                    continue
                 candidates.append(entry.path)
     except OSError:
         return None
@@ -407,7 +471,7 @@ def verify_desktop_heartbeat(tolerance_minutes: int = HEARTBEAT_TOLERANCE_MINUTE
     GC 자동화 **전체** OK 여부 — 이 함수만으로 판단합니다.
 
     확인 항목 (이 두 가지뿐):
-      · 바탕화면 MMDDHHmm.txt 존재 (GC_중지_ 접두사 파일은 제외)
+      · heartbeat 폴더의 MMDDHHmm.txt 존재 (GC_중지_ 접두사 파일은 제외)
       · 파일 **이름**에 적힌 시각 vs 현재 시각 → ±tolerance_minutes (기본 5분)
 
     force 성공 여부·메일 발송 여부·KCH JSON 은 **여기서 보지 않습니다.**
@@ -417,7 +481,9 @@ def verify_desktop_heartbeat(tolerance_minutes: int = HEARTBEAT_TOLERANCE_MINUTE
     if not path:
         return DesktopHeartbeatCheck(
             ok=False,
-            reason="바탕화면 MMDDHHmm.txt 없음 — --watch 미실행, 멈춤, 또는 아직 핫스팟 미연결",
+            reason=(
+                f"MMDDHHmm.txt 없음 ({get_desktop_dir()}) — --watch 미실행, 멈춤, 또는 아직 핫스팟 미연결"
+            ),
         )
 
     filename = os.path.basename(path)
@@ -507,7 +573,7 @@ def show_watch_status(status_json_path: str, status_txt_path: str) -> None:
 
     if desktop_files:
         latest_desktop = max(desktop_files, key=os.path.getmtime)
-        print(f"[바탕화면] {os.path.basename(latest_desktop)}")
+        print(f"[heartbeat] {latest_desktop}")
         with open(latest_desktop, encoding="utf-8") as status_file:
             print(status_file.read())
         if not os.path.isfile(status_txt_path):
