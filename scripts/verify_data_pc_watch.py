@@ -52,7 +52,7 @@ def main() -> int:
 
         ssids, psk = _load_config(DESKTOP_CURSOR)
         check("wifi autoconnect import", True, f"psk_set={bool(psk)}")
-        check("wifi psk default", psk == "12121212")
+        check("wifi psk set", bool(psk))
         order = _connect_order(ssids)
         check("wifi 5g first", order[0] == "iptime_5G")
     except Exception as exc:

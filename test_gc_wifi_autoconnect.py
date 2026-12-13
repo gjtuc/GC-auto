@@ -19,17 +19,17 @@ class TestGcWifiAutoconnect(unittest.TestCase):
         self.assertEqual(order[0], "iptime_5G")
 
     def test_profile_xml_escapes_ssid(self) -> None:
-        xml = wac._profile_xml("iptime 2", "12121212")
+        xml = wac._profile_xml("iptime 2", "test-psk-0000")
         self.assertIn("<name>iptime 2</name>", xml)
-        self.assertIn("12121212", xml)
+        self.assertIn("test-psk-0000", xml)
         self.assertIn("connectionMode>auto", xml)
 
-    @patch.dict(os.environ, {"REQUIRED_HOTSPOT": "iptime,iptime_5G", "IPTIME_WIFI_PSK": "12121212"}, clear=False)
+    @patch.dict(os.environ, {"REQUIRED_HOTSPOT": "iptime,iptime_5G", "IPTIME_WIFI_PSK": "test-psk-0000"}, clear=False)
     def test_load_config_from_env(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ssids, psk = wac._load_config(tmp)
         self.assertIn("iptime", ssids)
-        self.assertEqual(psk, "12121212")
+        self.assertEqual(psk, "test-psk-0000")
 
     @patch.object(wac, "_connected_ssid", return_value="iptime_5G")
     def test_already_connected(self, _mock: object) -> None:

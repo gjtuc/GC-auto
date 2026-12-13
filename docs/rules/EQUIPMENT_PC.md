@@ -60,6 +60,7 @@ ChemStation Subdirectory 에 긴 이름·괄호를 넣으면 저장이 안 되�
 - 사용자가 「테스트용」이라고 한 시퀀스는 시료명·작업자를 받기 전까지 손대지 않는다. 「○○ 데이터는 건드리지 마」도 그대로 따른다.
 - watch 재시작 시 종료는 CommandLine 에 `gc_automation` 이 있는 python 만. python 전체 종료 금지 (같은 PC의 다른 프로그램).
 - 재부팅 뒤에는 watch 가 꺼져 있을 수 있다. 새 실험을 받기 전에 watch 상태·바탕화면 heartbeat 를 먼저 확인한다.
+- watch 가 오래 꺼져 있다가 다시 켤 때: `.gc_send_state.json` 의 마지막 처리 시점 이후 가장 최근 데이터가 **켜자마자 메일로 나갈 수 있다** (시료명이 없으면 env `SAMPLE_NAME` 이름으로). 이미 손으로 처리한 데이터라면, 켜기 전에 상태 파일을 백업하고 `gc_state.mark_sequence_processed()` 로 최신 acam 시각까지 처리됨 표시를 하거나, 새 실험의 `--sample-name`·`--sequence-folder` 를 지정해서 띄운다. 사용자 확인 후에만.
 - 메일 자동 발송은 핫스팟(`REQUIRED_HOTSPOT`) 연결 중에만. 다른 Wi-Fi면 watch 는 `waiting_wifi` 로 기다린다.
 
 ### 공통 (장비 PC)
