@@ -22,7 +22,7 @@
 | **차헌** | GC2, GC3 | GC2/GC3 사용자 (메일 `kimcha0809@naver.com`) |
 | **차완** | GC2 (공유) | GC2 장비 PC 공동 사용 (메일 `yangcw0103@kier.re.kr`) · **차완 PC** = 별도 데이터 PC |
 
-GC2는 차헌·차완이 **같은 장비 PC**를 씀. Cursor「차완」「차헌」으로 작업자 전환 → `gc_operator.py` / `.gc_operator.json`.
+GC2는 차헌·차완이 **같은 장비 PC**를 씀. 에이전트(Claude)에게「차완」「차헌」이라고 말하면 작업자 전환 → `gc_operator.py` / `.gc_operator.json`.
 
 **차완 PC** (`DESKTOP-N89C874`) = GC8860과 **별개** 업무 PC. Downloads xlsx → `Desktop\kier\촉매 반응 결과` → Origin. [`docs/차완PC_시작.md`](차완PC_시작.md)
 
@@ -74,7 +74,7 @@ GC2는 차헌·차완이 **같은 장비 PC**를 씀. Cursor「차완」「차�
 - **은규 PC** / **차헌 PC** → 메일 **수신** → 계산 → G: 또는 연구노트 → Origin
 - **차완 PC** → Downloads xlsx → 계산 → `kier\촉매 반응 결과` → Origin
 
-**GitHub:** 코드 수정 후 자동 push — [`GIT_AUTO_SYNC.md`](GIT_AUTO_SYNC.md)
+**GitHub:** 세션 시작 시 자동 pull. push 는 자동 훅이 없고, 수정 후 commit → `gc_git_push.bat` — [`GIT_AUTO_SYNC.md`](GIT_AUTO_SYNC.md)
 
 ---
 

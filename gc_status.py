@@ -16,7 +16,7 @@ gc_status.py — 감시 상태 표시 (KCH TXT/JSON + 바탕화면 MMDDHHmm.txt)
     1) 바탕화면에 8자리.txt (06151513.txt) 가 있는가?
     2) 파일명 시각 ↔ 지금 시각 차이가 ±5분 이내인가?
 
-    OK  → watch + 핫스팟 + 자동화 준비 완료 (Cursor 추가 작업 불필요)
+    OK  → watch + 핫스팟 + 자동화 준비 완료 (에이전트 추가 작업 불필요)
     FAIL → watch 멈춤 또는 핫스팟 미연결 → gc_start_watch.bat / Wi-Fi 확인
 
   CLI: python gc_automation.py --verify
@@ -309,7 +309,7 @@ def _update_desktop_heartbeat(
                         "  자동으로 엑셀·메일 처리됩니다.",
                         "  (시료명은 사용자가 지정 — 자동 생성 안 함)",
                         "",
-                        "  Cursor 채팅 또는:",
+                        "  에이전트(Claude) 채팅 또는:",
                         '  gc_동작해줘.bat --sample-name "<직접입력>"',
                         "    --sequence-date YYYYMMDD",
                         "========================================",

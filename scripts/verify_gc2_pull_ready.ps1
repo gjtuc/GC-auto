@@ -19,7 +19,7 @@ Write-Host ""
 
 $required = @(
     @{ Label = 'STEP9 guide'; Path = (Join-Path $repo 'deploy\STEP9_gc2_pc.md') },
-    @{ Label = 'GC2 handoff'; Path = (Get-ChildItem (Join-Path $repo 'deploy') -Filter 'GC2_Cursor*.md' -ErrorAction SilentlyContinue | Select-Object -First 1).FullName },
+    @{ Label = 'GC2 handoff'; Path = (Get-ChildItem (Join-Path $repo 'deploy') -Filter 'GC2_*.md' -ErrorAction SilentlyContinue | Select-Object -First 1).FullName },
     @{ Label = 'env template'; Path = (Join-Path $repo 'deploy\gc_automation.env.gc2') },
     @{ Label = 'GC2 profile template'; Path = (Join-Path $repo 'deploy\machine_profile.template.gc2.json') },
     @{ Label = 'verify_gc2_setup'; Path = (Join-Path $repo 'scripts\verify_gc2_setup.ps1') },

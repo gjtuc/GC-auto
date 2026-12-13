@@ -79,7 +79,7 @@ def format_watch_sample_name_required_message(
     return (
         f"{lead}\n"
         f"  {head} (진행 시마다 시료명 확인 · 자동 전송 전 사용자 확인){suggest_line}\n"
-        f"  Cursor 또는: gc_동작해줘.bat --sample-name \"{suggested_name or '<직접입력>'}\" "
+        f"  에이전트(Claude) 또는: gc_동작해줘.bat --sample-name \"{suggested_name or '<직접입력>'}\" "
         f"--sequence-date {seq_date}"
     )
 

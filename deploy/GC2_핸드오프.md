@@ -57,7 +57,7 @@ GC1 장비 PC에서 아래 기능이 **운영 검증 완료** 상태입니다.
 
 ### Watch 세션 규칙 (GC1)
 - 핫스팟 **연결 edge**에서만 pipeline 실행 (연결 유지 중 반복 없음)
-- **세션당 1회** PDF·엑셀·메일 (GC2/GC3의 3시간 메일 쿨다운 슬롯과 별개)
+- **세션당 1회** PDF·엑셀·메일 (GC2/GC3의 1시간 메일 쿨다운 슬롯과 별개)
 - **90초 reconnect debounce** (`GC1_HOTSPOT_RECONNECT_MIN_SEC=90`): 짧은 끊김=동일 세션, 길게 껐다 켜면 1회 더
 - 순간 flicker(약한 신호) 무시
 
@@ -264,7 +264,7 @@ python gc_automation.py --verify
 ```
 
 - `GC_INSTANCE=gc2`, `Desktop\KCH`, `AndroidHotspot5841` 확인
-- GC2 watch가 acam/Report mtime + 3시간 메일 쿨다운 슬롯 동작하는지 확인
+- GC2 watch가 acam/Report mtime + 1시간 메일 쿨다운 슬롯 동작하는지 확인
 
 ### 6.5 GC1 장비 PC로 forward deploy
 
@@ -374,7 +374,7 @@ REQUIRED_HOTSPOT=AndroidHotspot5841
 - [ ] `python gc_automation.py --verify` → heartbeat OK
 - [ ] `Desktop\KCH\gc_automation.env`가 GC2 값 유지 (GC1 iPhone 설정 없음)
 - [ ] watch 시작 후 acam/Report mtime 변경 시 처리 동작
-- [ ] 메일 쿨다운 슬롯: 발송·검증 후 0/1, 3시간 후 1/1 (`test_gc_mail_cooldown.py`)
+- [ ] 메일 쿨다운 슬롯: 발송·검증 후 0/1, 1시간 후 1/1 (`AUTO_MAIL_COOLDOWN_HOURS` 기본 1) (`test_gc_mail_cooldown.py`)
 - [ ] force (`gc_동작해줘.bat`) 정상 엑셀+메일
 - [ ] GC1 모듈(`gc_autochro`, `gc_gc1`)이 GC2 실행 경로에서 호출되지 않음
 

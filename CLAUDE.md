@@ -97,7 +97,7 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
 - 데이터 PC 본체: `data_pc/촉매 반응 계산.py` (`--help`로 옵션 확인), Origin 보조: `data_pc/data_pc_origin/`, 상주 감시: `data_pc/data_pc_runtime/`
 - 장비 PC 본체: `gc_automation.py`, GC4 런타임: `gc1_runtime/`
 - 테스트: 루트 `test_*.py`, `tests/`, `data_pc/test_*.py` → `python -m pytest <파일>` (Windows 실장비·Origin이 필요한 live 테스트는 이름에 `live`가 들어 있음)
-- Python 캐시·실행 기록은 `%USERPROFILE%\.cursor\gc-python-cache`, `gc-runtime-temp`(`data_pc/runtime_paths.py`)로 간다. 이름만 `.cursor`이고 코드가 쓰는 실행 폴더다 — 지우지 않는다.
+- Python 캐시·실행 기록은 `%USERPROFILE%\.cursor\gc-python-cache`, `gc-runtime-temp`(`data_pc/runtime_paths.py`)로 간다. 이름만 `.cursor`이고 코드가 쓰는 실행 폴더다 — 지우지 않는다. 장비 PC의 `Desktop\.cursor\`(Wi-Fi 자동연결·sync registry 실행 기록 등)도 같은 이유로 지우지 않는다. Cursor 앱을 지울 때도 이 폴더들은 남긴다.
 
 ## 7. PC별 규칙 (`docs/rules/`)
 
