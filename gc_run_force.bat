@@ -30,5 +30,5 @@ if %EXITCODE% neq 0 (
     exit /b %EXITCODE%
 )
 echo.
-echo [완료] force 실행 종료 — Desktop\KCH 엑셀·메일 결과 확인
+echo [완료] force 실행 종료 — KCH 폴더 엑셀·메일 결과 확인 ^(gc_profiles.py --print-output-dir^)
 pause

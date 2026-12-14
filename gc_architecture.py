@@ -13,7 +13,7 @@ gc_architecture.py — GC 자동화 코드베이스 개요 (실행 코드 없음
   GC1:     Autochro UI → PDF → gc_gc1 파싱/trim → 엑셀 → (iPhone 핫스pot 시) 메일
 
   공통 CLI: gc_automation.py
-  설정:     Desktop\\박은규\\_GC자동화\\gc_automation.env (GC1) / Desktop\\KCH\\... (GC2/GC3)
+  설정:     Desktop\\박은규\\_GC자동화\\gc_automation.env (GC1) / KCH 폴더\\... (GC2/GC3. GC2=ChemStation\\1\\KCH)
   GC1 데이터: xlsx·pdf 는 Desktop\\박은규 루트 — 자동화·watch·로그는 _GC자동화 (2026-06, deploy/GC1_FEAT_2026-06.md)
 
 =============================================================================
@@ -21,7 +21,7 @@ gc_architecture.py — GC 자동화 코드베이스 개요 (실행 코드 없음
 =============================================================================
 
   GC1  박은규  Desktop\\박은규 (+ _GC자동화)   REQUIRED_HOTSPOT=iPhone    CHEMSTATION_MODE=gc1
-  GC2  kimcha  Desktop\\KCH      iptime / iptime 2 / iptime_5G  8860 (acam)
+  GC2  kimcha  ChemStation\\1\\KCH iptime / iptime 2 / iptime_5G  8860 (acam)
   GC3  kimcha  Desktop\\KCH      iptime / iptime 2 / iptime_5G  chem32 (Report)
 
 =============================================================================
@@ -95,7 +95,7 @@ gc_architecture.py — GC 자동화 코드베이스 개요 (실행 코드 없음
   Desktop\\박은규\\.gc_send_state.json
   Desktop\\박은규\\.gc_watch_status.json
   Desktop\\박은규\\GC_감시_상태.txt
-  Desktop\\박은규\\MMDDHHmm.txt  (watch heartbeat. GC2/GC3 는 Desktop\\KCH\\MMDDHHmm.txt)
+  Desktop\\박은규\\MMDDHHmm.txt  (watch heartbeat. GC2/GC3 는 KCH 폴더\\MMDDHHmm.txt)
 
 =============================================================================
 [배포]
@@ -104,7 +104,7 @@ gc_architecture.py — GC 자동화 코드베이스 개요 (실행 코드 없음
   GC2 역배포 (통합 repo — GC1+GC2 코드 공존, GC1 삭제 금지):
     deploy\\GC2_baseline_chemstation-gc-automation.zip
     gc2_make_deploy_zip.bat
-    deploy\\gc_automation.env.gc2  → Desktop\\KCH\\gc_automation.env (GC2/GC3 장비 PC)
+    deploy\\gc_automation.env.gc2  → KCH 폴더\\gc_automation.env (GC2/GC3 장비 PC)
     deploy\\gc_automation.env.gc1  → Desktop\\박은규\\... (GC1 장비 PC만)
 
   GC1 장비 PC 설치: 동일 zip 또는 gc1_make_deploy_zip.bat, 32-bit Python 권장
@@ -155,7 +155,7 @@ gc_architecture.py — GC 자동화 코드베이스 개요 (실행 코드 없음
   GC1 장비: Desktop\\박은규\\machine_profile.json  (로컬, Git 제외)
   템플릿:   deploy/machine_profile.template.gc1.json
 
-  GC2/GC3 장비: Desktop\\KCH\\machine_profile.json
+  GC2/GC3 장비: KCH 폴더\\machine_profile.json
   템플릿:       deploy/machine_profile.template.gc2.json
 
   은규 PC / 차헌 PC: Desktop\\.cursor\\KCH\\machine_profile.json

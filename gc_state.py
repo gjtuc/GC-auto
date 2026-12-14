@@ -7,7 +7,7 @@ gc_state.py — 발송·처리 기록 JSON (.gc_send_state.json)
 =============================================================================
 
   watch·pipeline·Autochro 가 **상태ful** 로 동작하기 위한 단일 JSON.
-  출력 폴더(Desktop\\박은규 또는 Desktop\\KCH)에 .gc_send_state.json 으로 저장.
+  출력 폴더(Desktop\\박은규 또는 KCH 폴더 — GC2=ChemStation\\1\\KCH, GC3=Desktop\\KCH)에 .gc_send_state.json 으로 저장.
 
 =============================================================================
 [주요 키]

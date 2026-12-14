@@ -32,7 +32,7 @@ GC2는 차헌·차완이 **같은 장비 PC**를 씀. 에이전트(Claude)에게
 |------|------|------|------------|------|
 | **GC4 장비 PC** (구 GC1) | 은규 | Autochro 옆 장비 | `Desktop\박은규\gc_automation.env` | `gc_automation.py` |
 | **은규 PC** | 은규 | 업무·계산·Origin | `gc-data-pc\` 또는 `Desktop\.cursor\` | `촉매 반응 계산.py` |
-| **GC2/GC3 장비 PC** | 차헌·차완 | ChemStation 옆 장비 | `Desktop\KCH\gc_automation.env` | `gc_automation.py` |
+| **GC2/GC3 장비 PC** | 차헌·차완 | ChemStation 옆 장비 | KCH 폴더의 `gc_automation.env` (GC2: `C:\Users\Public\Documents\ChemStation\1\KCH` + 사용자 환경변수 `EXCEL_OUTPUT_DIR`, GC3: `Desktop\KCH`) | `gc_automation.py` |
 | **차헌 PC** | 차헌 | 업무·계산·Origin | `{GC-auto}\data_pc\gc_automation.env` | `data_pc\촉매 반응 계산.py` |
 | **차완 PC** | 차완 | 업무·계산·Origin (KIER) | `gc-data-pc-chawan\` | `scripts/run_gc_chawan.py` |
 
@@ -84,7 +84,7 @@ GC2는 차헌·차완이 **같은 장비 PC**를 씀. 에이전트(Claude)에게
 
 | 경로 | PC | 용도 |
 |------|-----|------|
-| `Desktop\KCH\` | GC2/GC3 **장비** PC | gc_automation.py 출력 xlsx·watch 상태 |
+| `Desktop\KCH\` (GC3), `C:\Users\Public\Documents\ChemStation\1\KCH\` (GC2, 2026-12~) | GC2/GC3 **장비** PC | gc_automation.py 출력 xlsx·watch 상태 |
 | `gc-data-pc\PEG\` | **은규 PC** (데이터) | inbox/processed, machine_profile — **PEG** = Park Eungyu Gyu |
 | `{GC-auto}\data_pc\KCH\` | **차헌 PC** (데이터) | inbox/processed, machine_profile (**repo 안**, Git 제외) |
 

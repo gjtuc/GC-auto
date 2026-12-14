@@ -11,7 +11,7 @@ iptime / iptime 2 / iptime_5G 에 다시 붙지 않습니다.
   IPTIME_WIFI_PSK=12121212          # 연구실 공용 (프로필 자동 등록)
 
 로그:
-  GC2/GC3: %USERPROFILE%\\Desktop\\KCH\\gc_wifi_autoconnect.log
+  GC2/GC3: KCH 폴더(EXCEL_OUTPUT_DIR)\\gc_wifi_autoconnect.log
   데이터 PC: %USERPROFILE%\\.cursor\\gc-runtime-temp\\data_pc_wifi.log
 """
 

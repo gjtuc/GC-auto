@@ -13,7 +13,7 @@ gc_chemstation.py — ChemStation Data 폴더 탐색 및 sequence.acam_ 파싱
   Report.txt 는 사용하지 않습니다.
 
   Data 루트: gc_config.DEFAULT_CHEMSTATION_DATA (보통 Public\\Documents\\ChemStation\\1\\Data)
-  출력: Desktop\\KCH\\시료명.xlsx → gc_mailer → 차헌 PC 메일
+  출력: KCH 폴더(EXCEL_OUTPUT_DIR, GC2=ChemStation\\1\\KCH)\\시료명.xlsx → gc_mailer → 차헌 PC 메일
 
 [GC2 시료 폴더 규칙]
   · Data\\{시료폴더}\\{시퀀스…}\\F-YYYY-MM-DD-….D\\sequence.acam_

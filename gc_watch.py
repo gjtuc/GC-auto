@@ -7,7 +7,7 @@ gc_watch.py — --watch 핫스팟 감시 루프
 =============================================================================
 
   GC1 **장비** PC: iPhone 핫스팟 세션당 PDF·엑셀·메일 1회 (Desktop\\박은규)
-  GC2/GC3 **장비** PC: iptime 3종 Wi-Fi, acam mtime, gc_work_job 단계 재개 (Desktop\\KCH)
+  GC2/GC3 **장비** PC: iptime 3종 Wi-Fi, acam mtime, gc_work_job 단계 재개 (KCH 폴더 = EXCEL_OUTPUT_DIR)
 
   은규 PC / 차헌 PC 에서는 --watch 를 돌리지 않음.
 
@@ -26,7 +26,7 @@ gc_watch.py — --watch 핫스팟 감시 루프
   1) Wi-Fi SSID 확인 — REQUIRED_HOTSPOT 과 일치할 때만 ChemStation/Report 접근
   2) GC2/GC3: Wi-Fi 유지 중에도 새 acam/Report·pending 메일 있으면 처리
      GC1: 핫스pot edge 또는 유지 중 CRM/PDF 갱신 시에만 처리
-  3) heartbeat MMDDHHmm.txt 갱신 (GC2/GC3: Desktop\\KCH) — **Wi-Fi 연결 중만** (gc_status ±5분 검증)
+  3) heartbeat MMDDHHmm.txt 갱신 (GC2/GC3: KCH 폴더) — **Wi-Fi 연결 중만** (gc_status ±5분 검증)
 
 =============================================================================
 [GC2/GC3 vs GC1 — 자동 메일·트리거]

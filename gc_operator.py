@@ -6,7 +6,7 @@ GC2 한 대를 두 연구원이 사용:
   차완 → MAIL_TO_CHAWAN (기본 yangcw0103@kier.re.kr)
   차헌 → MAIL_TO_CHAHEON (기본 kimcha0809@naver.com)
 
-활성 작업자는 Desktop\\KCH\\.gc_operator.json 에 저장.
+활성 작업자는 KCH 폴더(EXCEL_OUTPUT_DIR — GC2=ChemStation\\1\\KCH, GC3=Desktop\\KCH)의 .gc_operator.json 에 저장.
 watch / force 발송 시마다 다시 읽어 MAIL_TO 를 결정한다.
 GC1 은 MAIL_TO_CHAWAN·CHAHEON 미설정 → 기존 MAIL_TO 만 사용.
 """

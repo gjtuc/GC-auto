@@ -13,7 +13,7 @@ gc_automation.py — ChemStation / GC1 자동 정리 (CLI 진입점)
 
   PC 명칭: docs/PC_NAMING.md
   · GC1 장비 PC (은규)  → **표기 GC4** Desktop\\박은규\\_GC자동화\\gc_automation.env
-    · GC2/GC3 장비 PC (차헌·차완) → Desktop\\KCH\\gc_automation.env
+    · GC2/GC3 장비 PC (차헌·차완) → KCH 폴더\\gc_automation.env (GC2=ChemStation\\1\\KCH, GC3=Desktop\\KCH)
     · 은규 PC / 차헌 PC → Desktop\\.cursor\\ 또는 gc-data-pc (본 스크립트 실행 금지)
 
   명칭: docs/PC_NAMING.md · Autochro 동의어 gc1≡gc4: gc_identity.py
@@ -31,7 +31,7 @@ gc_automation.py — ChemStation / GC1 자동 정리 (CLI 진입점)
   (A)와 (B)는 **독립**. 상세 아키텍처: gc_architecture.py (문서 전용)
 
   GC1 장비 PC (은규): gc_autochro → gc_gc1 → gc_mailer, env=Desktop\\박은규
-  GC2 장비 PC (차완·차헌 공유) / GC3 장비 PC (차헌): gc_chemstation / gc_chem32, env=Desktop\\KCH
+  GC2 장비 PC (차완·차헌 공유) / GC3 장비 PC (차헌): gc_chemstation / gc_chem32, env=KCH 폴더 (EXCEL_OUTPUT_DIR)
   메일 수신·계산은 각 연구원의 데이터 PC (은규 PC / 차헌 PC) 에서 처리.
 
 =============================================================================
@@ -162,7 +162,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="TEXT",
         help=(
             "에이전트(Claude)용. 맥락 없는 개시 문구면 force 우선 → "
-            f"heartbeat MMDDHHmm.txt(GC2/GC3: Desktop\\KCH) ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증. "
+            f"heartbeat MMDDHHmm.txt(GC2/GC3: KCH 폴더) ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증. "
             "exit 0/1/2"
         ),
     )
@@ -332,7 +332,7 @@ def submit_force_request(config: AppConfig, script_dir: str, trigger_text: str) 
 
 def verify_system_health() -> int:
     """
-    [2단계] GC 전체 OK 여부 — **오직** heartbeat MMDDHHmm.txt ±5분 (GC2/GC3: Desktop\\KCH).
+    [2단계] GC 전체 OK 여부 — **오직** heartbeat MMDDHHmm.txt ±5분 (GC2/GC3: KCH 폴더).
 
     --watch가 돌면 gc_status.py 가 1분마다 06151513.txt 처럼
     파일 이름을 현재 시각으로 바꿉니다. 이름이 5분 이상 밀리면 watch 멈춤으로 봅니다.
