@@ -10,8 +10,8 @@
                         "windows_user":  "User"
                     },
     "sync":  {
-                 "last_push_at":  "2026-12-14T15:46:05+09:00",
-                 "last_push_commit":  "f0671ef",
+                 "last_push_at":  "2026-12-14T15:53:54+09:00",
+                 "last_push_commit":  "829c01d",
                  "last_push_by":  "DESKTOP-290TDT4\\User",
                  "last_pull_at":  "2026-12-14T15:45:07+09:00",
                  "last_pull_commit":  "06b534c",
@@ -19,6 +19,14 @@
                  "repo_remote":  "https://github.com/gjtuc/GC-auto.git"
              },
     "history":  [
+                    {
+                        "event":  "push",
+                        "at":  "2026-12-14T15:53:54+09:00",
+                        "commit":  "829c01d",
+                        "subject":  "rotate_naver_app_password: -RedeployCloudRun, -UploadAsrRuntime, -All",
+                        "by":  "DESKTOP-290TDT4\\User",
+                        "triggered_by":  "gc_git_push.bat"
+                    },
                     {
                         "event":  "push",
                         "at":  "2026-12-14T15:46:05+09:00",
@@ -168,14 +176,6 @@
                         "at":  "2026-11-20T13:13:15+09:00",
                         "commit":  "2ef9059",
                         "subject":  "auto: sync DESKTOP-290TDT4 @ 2026-11-20 13:13:09",
-                        "by":  "DESKTOP-290TDT4\\User",
-                        "triggered_by":  "auto_git_sync"
-                    },
-                    {
-                        "event":  "push",
-                        "at":  "2026-11-20T10:06:48+09:00",
-                        "commit":  "e674e51",
-                        "subject":  "auto: sync DESKTOP-290TDT4 @ 2026-11-20 10:06:41",
                         "by":  "DESKTOP-290TDT4\\User",
                         "triggered_by":  "auto_git_sync"
                     }
