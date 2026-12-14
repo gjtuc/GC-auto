@@ -1,17 +1,17 @@
 # PC sync status (auto-generated - do not edit)
 
-> Updated: 2026-12-12 17:07:08 | HEAD: `e36f6597` | Merge pull request #17 from gjtuc/docs/claude-md-junction-removed
+> Updated: 2026-12-14 15:45:07 | HEAD: `06b534c` | sync: registry GC8860 pull (cursor:sessionStart)
 
 ## Summary (see docs/SYNC_TRACKING.md for Korean)
 
 | PC | role | last push (who @ when) | push | last pull (who @ when) | pull | status |
 |----|------|-------------------------|------|-------------------------|------|--------|
-| `DESKTOP-290TDT4` | data_pc | DESKTOP-290TDT4\User @ 2026-12-11T00:06:58+09:00 | `4e64d72` | DESKTOP-290TDT4\User @ 2026-12-11T00:06:07+09:00 | `aefe8f5` | [WARN] need pull |
+| `DESKTOP-290TDT4` | data_pc | DESKTOP-290TDT4\User @ 2026-12-11T00:06:58+09:00 | `4e64d72` | DESKTOP-290TDT4\User @ 2026-12-14T15:45:07+09:00 | `06b534c` | [OK] latest |
 | `DESKTOP-BFMLJ9J` | data_pc_retired | DESKTOP-BFMLJ9J\user @ 2026-09-17T14:28:03+09:00 | `f4f4028` | DESKTOP-BFMLJ9J\user @ 2026-09-15T16:41:05+09:00 | `579a8e0` | [WARN] need pull |
 | `DESKTOP-MBGSSME` | gc4_pc | DESKTOP-MBGSSME\User @ 2026-07-02T00:21:27+09:00 | `f21dd44` | DESKTOP-MBGSSME\은규 @ 2026-07-01T19:50:13+09:00 | `43419e8` | [WARN] need pull |
 | `DESKTOP-N89C874` | data_pc | - | - | - | - | [MISSING] run gc_git_pull.bat once |
 | `DESKTOP-XXXXXXX` | data_pc | - | - | - | - | [MISSING] run gc_git_pull.bat once |
-| `GC8860` | gc2_pc | GC8860\차헌 @ 2026-08-17T21:11:02+09:00 | `1a2eefc` | GC8860\차헌 @ 2026-12-12T17:07:08+09:00 | `e36f6597` | [OK] latest |
+| `GC8860` | gc2_pc | GC8860\차헌 @ 2026-08-17T21:11:02+09:00 | `1a2eefc` | GC8860\차헌 @ 2026-12-12T17:07:08+09:00 | `e36f6597` | [WARN] need pull |
 
 ## Commands
 - Start work: `gc_git_pull.bat`
