@@ -5,7 +5,7 @@ gc_mailer.py — 네이버 SMTP 메일 발송 (장비 PC → 데이터 PC)
 [PC·메일 흐름]  docs/PC_NAMING.md
   장비 PC gc_automation.py 가 KCH 원본 xlsx 를 **데이터 PC** 로 보냄.
     GC1 장비 PC → MAIL_TO = **은규 PC** 네이버
-    GC2/GC3 장비 PC → 기본 차헌(kimcha0809); GC2 공유 시
+    GC2/GC3 장비 PC → env MAIL_TO; GC2 공유 시
       MAIL_TO_CHAWAN / MAIL_TO_CHAHEON + .gc_operator.json (차완/차헌)
 
 [설정]  gc_automation.env (장비 PC의 Desktop\\박은규 또는 KCH)
@@ -227,7 +227,7 @@ def send_email_via_smtp(
         print(f"       경로 예: {env_hint}")
         return False
     if not recipient:
-        print("\n[오류] 수신 주소 없음 — GC2 작업자(차완/차헌) 미지정")
+        print("\n[오류] 수신 주소 없음 — env MAIL_TO 를 설정하세요 (GC2 공유: 작업자 차완/차헌 지정)")
         return False
 
     subject = f"[{seq_date}] {sample_name} GC 분석 결과"

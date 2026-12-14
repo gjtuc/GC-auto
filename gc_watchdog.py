@@ -6,7 +6,7 @@ gc_watchdog.py — GC watch 감시·멈춤 시 자동 재시작
 [어느 PC — 장비 PC 전용]
 =============================================================================
 
-  **GC2/GC3 장비 PC** (차헌, Desktop\\KCH) 운영 안정화용.
+  **GC2/GC3 장비 PC** (KCH 폴더 = EXCEL_OUTPUT_DIR) 운영 안정화용.
   은규 PC / 차헌 PC / GC1 장비 PC에서는 보통 미사용.
 
   gc_start_watch.bat 과 별도로 watchdog 실행 시

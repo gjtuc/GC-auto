@@ -50,7 +50,7 @@ Desktop\.cursor\  (또는 %USERPROFILE%\gc-data-pc\)
 | 키 | 기본 | 설명 |
 |----|------|------|
 | `REQUIRED_HOTSPOT` | 차헌: `iptime,iptime 2,iptime_5G` | Wi-Fi 게이트 SSID (쉼표 구분) |
-| `IPTIME_WIFI_PSK` | `12121212` | 부팅 시 WLAN 프로필 등록·자동 연결 |
+| `IPTIME_WIFI_PSK` | `<공유기 비밀번호, 저장소에 적지 않음>` | 부팅 시 WLAN 프로필 등록·자동 연결 |
 | `DATA_PC_AUTO_MAIL_COOLDOWN_HOURS` | `1` | 정상 시 파이프라인 최소 간격 (GC2/GC3 메일 쿨다운과 동일) |
 | `DATA_PC_GDRIVE_RETRY_SEC` | `900` | G: 잠금 시 재시도 간격(초). 작업 스케줄러 Ensure(15분)와 맞춤 |
 | `DATA_PC_WATCH_INTERVAL_SEC` | `15` | Wi-Fi 폴링 간격 |

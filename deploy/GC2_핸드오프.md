@@ -3,6 +3,8 @@
 > **용도**: 이 문서 전체를 GC2/GC3 장비 PC의 Claude Code 채팅에 붙여넣기 하세요.  
 > **작성 시점**: 2026-06-17 (GC1 최적화 baseline 기준)  
 > **작성 PC**: GC1 (박은규 운영 PC에서 작업 후 GC2로 역배포)
+>
+> **2026-12-14 바뀐 점 (GC2)**: KCH 폴더가 `C:\Users\Public\Documents\ChemStation\1\KCH` 로 옮겨졌습니다. 경로는 윈도우 **사용자 환경변수 `EXCEL_OUTPUT_DIR`** 와 env 파일의 같은 줄로 지정합니다. 아래 본문의 GC2 `Desktop\KCH` 는 그 이전 기준입니다(GC3 는 계속 `Desktop\KCH`). watch 는 작업 스케줄러 `ChemStation_GC_Watch`(부팅 시, 창 없음)가 띄우고, 재시작 방법·필요한 권한은 [`docs/rules/EQUIPMENT_PC.md`](../docs/rules/EQUIPMENT_PC.md) 「GC2 watch 운영」을 따릅니다.
 
 ---
 
@@ -57,7 +59,7 @@ GC1 장비 PC에서 아래 기능이 **운영 검증 완료** 상태입니다.
 
 ### Watch 세션 규칙 (GC1)
 - 핫스팟 **연결 edge**에서만 pipeline 실행 (연결 유지 중 반복 없음)
-- **세션당 1회** PDF·엑셀·메일 (GC2/GC3의 3시간 메일 쿨다운 슬롯과 별개)
+- **세션당 1회** PDF·엑셀·메일 (GC2/GC3의 1시간 메일 쿨다운 슬롯과 별개)
 - **90초 reconnect debounce** (`GC1_HOTSPOT_RECONNECT_MIN_SEC=90`): 짧은 끊김=동일 세션, 길게 껐다 켜면 1회 더
 - 순간 flicker(약한 신호) 무시
 
@@ -228,7 +230,7 @@ Copy-Item -Path "$tmp\*" -Destination "C:\Users\User\chemstation-gc-automation" 
 
 | PC | env 파일 | 내용 |
 |----|----------|------|
-| GC2/GC3 | `Desktop\KCH\gc_automation.env` | `deploy\gc_automation.env.gc2` 참고, **기존 GC2 운영값 유지** |
+| GC2/GC3 | KCH 폴더의 `gc_automation.env` (GC2: `C:\Users\Public\Documents\ChemStation\1\KCH`, GC3: `Desktop\KCH`) | `deploy\gc_automation.env.gc2` 참고, **기존 GC2 운영값 유지** |
 | GC1 | `Desktop\박은규\gc_automation.env` | `deploy\gc_automation.env` 또는 `.gc1` 템플릿 + 실제 비밀번호 |
 
 ```ini
@@ -237,9 +239,9 @@ GC_INSTANCE=gc2
 EXCEL_OUTPUT_DIR=C:\Users\User\Desktop\KCH
 CHEMSTATION_MODE=8860
 REQUIRED_HOTSPOT=AndroidHotspot5841
-NAVER_EMAIL=kimcha0809@naver.com
+NAVER_EMAIL=<차헌 네이버 주소>
 NAVER_APP_PASSWORD=<실제 앱비밀번호>
-MAIL_TO=kimcha0809@naver.com
+MAIL_TO=<차헌 네이버 주소>
 ```
 
 ```ini
@@ -264,7 +266,7 @@ python gc_automation.py --verify
 ```
 
 - `GC_INSTANCE=gc2`, `Desktop\KCH`, `AndroidHotspot5841` 확인
-- GC2 watch가 acam/Report mtime + 3시간 메일 쿨다운 슬롯 동작하는지 확인
+- GC2 watch가 acam/Report mtime + 1시간 메일 쿨다운 슬롯 동작하는지 확인
 
 ### 6.5 GC1 장비 PC로 forward deploy
 
@@ -303,8 +305,8 @@ AUTOCHRO_WINDOW_TITLE_PATTERN=Autochro-3000
 ### GC1 test (주석 처리 — Android + kimcha 연습용)
 ```ini
 # REQUIRED_HOTSPOT=AndroidHotspot5841
-# NAVER_EMAIL=kimcha0809@naver.com
-# MAIL_TO=kimcha0809@naver.com
+# NAVER_EMAIL=<차헌 네이버 주소>
+# MAIL_TO=<차헌 네이버 주소>
 ```
 
 ### GC1 Autochro/UI 튜닝 (선택)
@@ -344,7 +346,7 @@ REQUIRED_HOTSPOT=AndroidHotspot5841
 - tick 간격: 기본 15초
 - `REQUIRED_HOTSPOT` SSID 일치 시에만 pipeline 접근
 - 연결 **유지 중**에는 재실행 없음 (edge-trigger)
-- `MMDDHHmm.txt` heartbeat — 에이전트/verify가 ±5분 검증
+- `MMDDHHmm.txt` heartbeat (KCH 폴더 안, 2026-12 부터. 예전엔 바탕화면) — 에이전트/verify가 ±5분 검증
 
 ### GC1 (iPhone)
 1. 핫스팟 **새로 연결** (`just_connected`) → `_on_hotspot_connected()`
@@ -374,7 +376,7 @@ REQUIRED_HOTSPOT=AndroidHotspot5841
 - [ ] `python gc_automation.py --verify` → heartbeat OK
 - [ ] `Desktop\KCH\gc_automation.env`가 GC2 값 유지 (GC1 iPhone 설정 없음)
 - [ ] watch 시작 후 acam/Report mtime 변경 시 처리 동작
-- [ ] 메일 쿨다운 슬롯: 발송·검증 후 0/1, 3시간 후 1/1 (`test_gc_mail_cooldown.py`)
+- [ ] 메일 쿨다운 슬롯: 발송·검증 후 0/1, 1시간 후 1/1 (`AUTO_MAIL_COOLDOWN_HOURS` 기본 1) (`test_gc_mail_cooldown.py`)
 - [ ] force (`gc_동작해줘.bat`) 정상 엑셀+메일
 - [ ] GC1 모듈(`gc_autochro`, `gc_gc1`)이 GC2 실행 경로에서 호출되지 않음
 

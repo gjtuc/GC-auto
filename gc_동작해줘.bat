@@ -10,7 +10,7 @@ REM   "시작", "진행", "go", "작업해줘" 등 맥락 없는 개시와 동�
 
 REM   1) force 우선 (엑셀+메일, 핫스팟·메일 쿨다운 무시)
 
-REM   2) 바탕화면 MMDDHHmm ±5분 검증
+REM   2) heartbeat MMDDHHmm (KCH 폴더) ±5분 검증
 
 REM
 

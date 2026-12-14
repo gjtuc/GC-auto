@@ -44,3 +44,7 @@ Desktop.ini
 
 # Claude Code local settings (per PC)
 .claude/settings.local.json
+
+# 비밀번호가 들어갈 수 있는 배포 zip — 공개 저장소에 올리지 않음 (로컬에서 만들어 USB 등으로 전달)
+deploy/GC1_baseline_chemstation-gc-automation.zip
+deploy/GC3_chem32-gc-automation.zip

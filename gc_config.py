@@ -12,7 +12,7 @@ gc_config.py — 경로·상수·실행 설정(AppConfig)
   | PC 종류              | env 위치              | 이 파일 기본값 덮어씀? |
   |----------------------|-----------------------|------------------------|
   | GC1 장비 PC (은규)   | Desktop\\박은규\\_GC자동화\\...  | 예 (iPhone, gc1)       |
-  | GC2/GC3 장비 (차헌)  | Desktop\\KCH\\...   | env 없으면 기본값 사용 |
+  | GC2/GC3 장비 (차헌)  | Desktop\\KCH\\...   | env 없으면 기본값 사용 (GC2 는 2026-12 부터 EXCEL_OUTPUT_DIR=ChemStation\\1\\KCH) |
   | 은규 PC / 차헌 PC    | Desktop\\.cursor\\... | (본 모듈 미사용)       |
 
 =============================================================================
@@ -54,7 +54,8 @@ DEFAULT_CHEMSTATION_DATA = r"C:\Users\Public\Documents\ChemStation\1\Data"
 # Chem32 / GC7890 — GC3 장비 PC (Report.TXT). env CHEMSTATION_DATA_PATH 로 덮어씀.
 DEFAULT_GC3_DATA = r"C:\Chem32\1\Data"
 
-# KCH 엑셀·상태 파일 — GC2/GC3 **장비** PC 기본 (Desktop\KCH).
+# KCH 엑셀·상태 파일 — GC2/GC3 **장비** PC 기본 (Desktop\KCH). 실제 경로는 env 우선:
+# 사용자 환경변수 EXCEL_OUTPUT_DIR → gc_profiles.bootstrap_env(). GC2 는 ChemStation\1\KCH.
 # GC1 **장비** PC는 Desktop\박은규 (env EXCEL_OUTPUT_DIR).
 # 「차헌 PC」데이터 PC도 inbox 경로에 KCH 라는 이름을 쓰지만 Desktop\.cursor\KCH 이며 별개.
 EXCEL_OUTPUT_DIR = os.path.join(os.path.expanduser("~"), "Desktop", "KCH")
@@ -128,9 +129,9 @@ def hotspot_reconnect_min_sec(chemstation_mode: str = "auto") -> int:
 # 메일 (네이버 SMTP)
 # ---------------------------------------------------------------------------
 
-# 레거시 기본 수신 주소 — **차헌 PC** 메일(kimcha). 실제 발송은 env MAIL_TO 우선.
-# GC1 장비 PC 운영 시 MAIL_TO 는 **은규 PC** 네이버 주소로 바꿀 것 (장비 env에서 설정).
-TARGET_EMAIL = "kimcha0809@naver.com"
+# 수신 주소는 env MAIL_TO (GC2 공유는 MAIL_TO_CHAWAN / MAIL_TO_CHAHEON) 에만 둔다.
+# 공개 저장소라 코드 기본 주소 없음 — MAIL_TO 가 없으면 발송하지 않고 오류를 낸다.
+TARGET_EMAIL = ""
 NAVER_SMTP_HOST = "smtp.naver.com"
 NAVER_SMTP_PORT = 587
 
@@ -206,10 +207,10 @@ HEADER_ROW = {
 }
 
 # ---------------------------------------------------------------------------
-# 바탕화면 heartbeat (MMDDHHmm.txt)
+# heartbeat (MMDDHHmm.txt) — GC2/GC3 는 Desktop\KCH, 그 밖은 gc_status.get_desktop_dir()
 # ---------------------------------------------------------------------------
 #
-# --watch 가 15초마다 tick, 핫스팟 연결 중 바탕화면 06151513.txt 이름 갱신.
+# --watch 가 15초마다 tick, 핫스팟 연결 중 heartbeat 06151513.txt 이름 갱신.
 #   · 파일 **이름** = 마지막 핫스팟 연결 시각 (MM=월, DD=일, HH=시, mm=분)
 #   · 지금 시각과 ±HEARTBEAT_TOLERANCE_MINUTES 이내면 "GC 자동화 정상"
 #   · 5분 이상 밀리면 watch 멈춤 또는 핫스팟 미연결

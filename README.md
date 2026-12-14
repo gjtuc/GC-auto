@@ -45,7 +45,7 @@ GitHub GC-auto (클라우드 — 모든 코드·문서)
 | PC | `machine_profile` / env | 실행 | 비고 |
 |----|-------------------------|------|------|
 | **GC4** 장비 PC (구 GC1) | `Desktop\박은규\gc_automation.env` | repo `gc_automation.py --watch` | **Autochro→PDF** (ChemStation 아님) |
-| GC2/GC3 장비 PC | `Desktop\KCH\gc_automation.env` | repo `gc_automation.py --watch` | ChemStation acam / Chem32 Report |
+| GC2/GC3 장비 PC | KCH 폴더의 `gc_automation.env` (GC2: `C:\Users\Public\Documents\ChemStation\1\KCH`, 환경변수 `EXCEL_OUTPUT_DIR` / GC3: `Desktop\KCH`) | repo `gc_automation.py --watch` | ChemStation acam / Chem32 Report |
 | 은규 PC | `gc-data-pc\` 또는 `Desktop\.cursor\` | `data_pc/촉매 반응 계산.py` | IMAP **수신** (장비 env 와 별개) |
 | 차헌 PC | `D:\GC-auto\data_pc\gc_automation.env` | `data_pc/촉매 반응 계산.py` | 동일 |
 | **차완 PC** | `gc-data-pc-chawan\` (메일 없음) | `scripts/run_gc_chawan.py` | Downloads xlsx |

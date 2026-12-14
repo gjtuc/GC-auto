@@ -31,7 +31,7 @@
 | 운영 | 은규 | 차헌 | 차헌 |
 | 장비 | YL6500 Autochro | Agilent 8860 | Chem32 |
 | 데이터 | PDF | `sequence.acam_` | `Report.txt` |
-| env 폴더 | `Desktop\박은규` | `Desktop\KCH` | `Desktop\KCH` |
+| env 폴더 | `Desktop\박은규` | `C:\Users\Public\Documents\ChemStation\1\KCH` (환경변수 `EXCEL_OUTPUT_DIR`, 2026-12~) | `Desktop\KCH` |
 | 핫스팟 | iPhone | AndroidHotspot5841 | 동일 |
 | 모듈 | `gc_autochro`, `gc_gc1` | `gc_chemstation` | `gc_chem32` |
 

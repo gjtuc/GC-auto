@@ -81,7 +81,7 @@ notepad %USERPROFILE%\Desktop\KCH\gc_automation.env
 | `CHEMSTATION_MODE` | `chem32` |
 | `CHEMSTATION_DATA_PATH` | `C:\Chem32\1\Data` |
 | `REQUIRED_HOTSPOT` | `iptime,iptime 2,iptime_5G` (GC2와 동일) |
-| `IPTIME_WIFI_PSK` | `12121212` — 부팅 시 WLAN 자동 연결 (`gc_wifi_autoconnect.py`) |
+| `IPTIME_WIFI_PSK` | `<공유기 비밀번호, 저장소에 적지 않음>` — 부팅 시 WLAN 자동 연결 (`gc_wifi_autoconnect.py`) |
 | `NAVER_APP_PASSWORD` | 네이버 앱 비밀번호 (실제 값) |
 
 확인:
@@ -108,7 +108,7 @@ gc_install_autostart.bat
 |------|------|
 | 수동 처리 (force) | `Desktop\KCH\GC3_동작해줘.bat` 또는 `gc_동작해줘.bat` |
 | 감시 시작 | `GC3_감시시작.bat` / `gc_start_watch.bat` |
-| 정상 여부 | `GC3_상태확인.bat` / `gc_verify.bat` (바탕화면 `MMDDHHmm.txt` ±5분) |
+| 정상 여부 | `GC3_상태확인.bat` / `gc_verify.bat` (`바탕화면\KCH\MMDDHHmm.txt` ±5분) |
 | 감시 중지 | `gc_stop_watch.bat` |
 
 동작 요약:

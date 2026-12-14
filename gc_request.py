@@ -6,7 +6,7 @@ gc_request.py — 사용자 개시 요청 판별 (--user-message / --request)
 [역할]
 =============================================================================
 
-  연구원/Cursor가 "시작", "진행", "go" 처럼 **맥락 없이 진행을 요청**하면
+  연구원/에이전트가 "시작", "진행", "go" 처럼 **맥락 없이 진행을 요청**하면
   gc_automation 이 **force 모드**로 엑셀+메일을 실행해야 합니다.
 
   · "동작해줘" 같은 **고정 명령어 하나**가 아닙니다.
@@ -17,18 +17,18 @@ gc_request.py — 사용자 개시 요청 판별 (--user-message / --request)
   실행 위치: **장비 PC** 만 (GC1 장비 / GC2·GC3 장비). 은규 PC·차헌 PC 아님.
   PC 명칭: docs/PC_NAMING.md
 
-  GC1 Cursor 예: python gc_automation.py --user-message "진행"
+  GC1 에이전트 예: python gc_automation.py --user-message "진행"
   GC1 bat 예:     Desktop\\박은규\\GC1_동작해줘.bat  (GC1 **장비** PC)
 
 =============================================================================
-[Cursor 종료 코드] (gc_automation.handle_user_message)
+[에이전트 종료 코드] (gc_automation.handle_user_message)
 =============================================================================
 
-  0 … force + 바탕화면 MMDDHHmm ±5분 OK  → Cursor 추가 작업 불필요
+  0 … force + heartbeat MMDDHHmm ±5분 OK  → 에이전트 추가 작업 불필요
       (GC2: 「차완」「차헌」작업자 전환만 해도 0)
   1 … force 했지만 heartbeat FAIL        → watch 재시작 등 수리
-  2 … 개시 문구 아님                     → 일반 Cursor 대화
-  3 … GC2 공유: 작업자(차완/차헌) 미지정 → Cursor가 한 번 더 질문
+  2 … 개시 문구 아님                     → 일반 에이전트 대화
+  3 … GC2 공유: 작업자(차완/차헌) 미지정 → 에이전트가 한 번 더 질문
 """
 
 from __future__ import annotations
@@ -123,7 +123,7 @@ def is_initiation_phrase(text: str) -> bool:
 
 
 def message_is_initiation(text: str) -> bool:
-    """Cursor 채팅 전체 — 개시 줄 + sample-name= 옵션 조합 허용."""
+    """에이전트 채팅 전체 — 개시 줄 + sample-name= 옵션 조합 허용."""
     stripped = text.strip()
     if not stripped:
         return False

@@ -35,7 +35,7 @@ def _gate_p13_i_03_a_1() -> None:
 
 
 def _gate_p13_i_04_a_1() -> None:
-    masked = mask_email("kimcha0809@naver.com")
+    masked = mask_email("someone0809@example.com")
     _assert("@" in masked)
     _assert("0809" not in masked)
     root = Path(__file__).resolve().parents[2]

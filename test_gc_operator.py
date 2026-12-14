@@ -22,8 +22,8 @@ class GcOperatorTests(unittest.TestCase):
                 "GC_OPERATOR",
             )
         }
-        os.environ["MAIL_TO_CHAWAN"] = "yangcw0103@kier.re.kr"
-        os.environ["MAIL_TO_CHAHEON"] = "kimcha0809@naver.com"
+        os.environ["MAIL_TO_CHAWAN"] = "chawan@example.com"
+        os.environ["MAIL_TO_CHAHEON"] = "chaheon@example.com"
         os.environ.pop("GC_OPERATOR", None)
 
     def tearDown(self) -> None:
@@ -57,15 +57,15 @@ class GcOperatorTests(unittest.TestCase):
             path = go.operator_file_path(tmp)
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
-            self.assertEqual(data["mail_to"], "yangcw0103@kier.re.kr")
+            self.assertEqual(data["mail_to"], "chawan@example.com")
 
             recipient, op = go.resolve_recipient(tmp, "fallback@x.com")
             self.assertEqual(op, go.OPERATOR_CHAWAN)
-            self.assertEqual(recipient, "yangcw0103@kier.re.kr")
+            self.assertEqual(recipient, "chawan@example.com")
 
             go.save_operator(tmp, "차헌")
             recipient, op = go.resolve_recipient(tmp, "fallback@x.com")
-            self.assertEqual(recipient, "kimcha0809@naver.com")
+            self.assertEqual(recipient, "chaheon@example.com")
             self.assertEqual(op, go.OPERATOR_CHAHEON)
 
     def test_resolve_without_operator(self) -> None:

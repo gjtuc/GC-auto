@@ -32,7 +32,7 @@ gc_profiles.py — GC4(구 GC1) / GC2 / GC3 **장비 PC**별 출력 폴더·핫�
   | 장비 | env 경로                         | GC_INSTANCE | 핫스팟             |
   |------|----------------------------------|-------------|--------------------|
   | GC4  | Desktop\\박은규\\_GC자동화\\gc_automation.env | gc4 (또는 레거시 gc1) | iPhone |
-  | GC2  | Desktop\\KCH\\gc_automation.env    | gc2         | iptime / iptime 2 / iptime_5G |
+  | GC2  | ChemStation\\1\\KCH\\gc_automation.env (2026-12~, 환경변수 EXCEL_OUTPUT_DIR) | gc2 | iptime / iptime 2 / iptime_5G |
   | GC3  | Desktop\\KCH\\gc_automation.env    | gc3         | iptime / iptime 2 / iptime_5G |
 
   GC4 → gc_autochro + gc_gc1 (PDF)  ※모듈 파일명 유지
@@ -46,6 +46,8 @@ gc_profiles.py — GC4(구 GC1) / GC2 / GC3 **장비 PC**별 출력 폴더·핫�
   1) 환경변수 GC_INSTANCE / EXCEL_OUTPUT_DIR (env 로드 후)
   2) Desktop\\박은규\\_GC자동화\\gc_automation.env (또는 루트 레거시) → GC4 장비
   3) Desktop\\KCH\\gc_automation.env 존재 → GC2 또는 GC3 (env의 GC_INSTANCE)
+  3b) C:\\Users\\Public\\Documents\\ChemStation\\1\\KCH\\gc_automation.env (GC2, 2026-12~)
+      — 정식은 1) 의 사용자 환경변수 EXCEL_OUTPUT_DIR. 이건 환경변수가 안 보이는 창 대비.
   4) PROFILE_DEFAULTS 기본값 (gc2 쪽)
 
   확인: python gc_automation.py --show-profile
@@ -73,6 +75,11 @@ DESKTOP = os.path.join(os.path.expanduser("~"), "Desktop")
 DEFAULT_GC1_OUTPUT = os.path.join(DESKTOP, "박은규")
 # GC2/GC3 **장비** PC 기본 출력. 「차헌 PC」= Desktop\.cursor 와 다름.
 DEFAULT_GC2_OUTPUT = EXCEL_OUTPUT_DIR
+# GC2 장비 PC 는 2026-12 부터 KCH 를 ChemStation 폴더 옆으로 옮김
+# (C:\Users\Public\Documents\ChemStation\1\KCH). 정식 경로는 사용자 환경변수
+# EXCEL_OUTPUT_DIR 이고, 이 상수는 환경변수가 아직 안 보이는 프로세스용 예비 후보.
+# 여기에 gc_automation.env 가 있을 때만 쓰므로 다른 PC(GC3·GC4·데이터 PC)에는 영향 없음.
+GC2_CHEMSTATION_KCH = os.path.join(os.path.dirname(DEFAULT_CHEMSTATION_DATA), "KCH")
 
 # GC4 장비 PC: 실험 데이터(xlsx·pdf)와 자동화 파일 분리 (폴더명 레거시 유지)
 GC1_RUNTIME_SUBDIR_DEFAULT = "_GC자동화"
@@ -148,6 +155,10 @@ def candidate_env_dirs(base_script_dir: str) -> List[str]:
             if os.path.isfile(env_path):
                 dirs.append(path)
                 break
+
+    # GC2: 바탕화면 KCH 가 없고 ChemStation 옆 KCH 에 env 가 있으면 그쪽 (환경변수 없는 프로세스 대비)
+    if os.path.isfile(os.path.join(GC2_CHEMSTATION_KCH, "gc_automation.env")):
+        dirs.append(GC2_CHEMSTATION_KCH)
 
     dirs.extend([DEFAULT_GC1_OUTPUT, DEFAULT_GC2_OUTPUT, base_script_dir])
     return _dedupe_paths(dirs)

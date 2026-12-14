@@ -3,8 +3,8 @@ REM ============================================================================
 REM gc_start_watch.bat — --watch 상시 감시 시작 (GC1/GC2/GC3 공통)
 REM
 REM   · 15초마다: 핫스팟 → MMDDHHmm.txt 갱신
-REM   · 정상 확인: gc_verify.bat (바탕화면 06151513.txt ±5분)
-REM   · 사용자 force: gc_동작해줘.bat 또는 Cursor --user-message
+REM   · 정상 확인: gc_verify.bat (KCH 폴더 06151513.txt ±5분)
+REM   · 사용자 force: gc_동작해줘.bat 또는 에이전트(Claude) --user-message
 REM   · 부팅 자동: gc_install_autostart.bat (1회)
 REM ============================================================================
 chcp 949 >nul

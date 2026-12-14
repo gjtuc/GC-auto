@@ -3,6 +3,8 @@
 > **실행 위치:** **GC2/GC3 장비 PC** (ChemStation / Chem32 옆) — **차헌 PC(`DESKTOP-290TDT4`, 구 BFMLJ9J) 아님**  
 > **목표:** GitHub `GC-auto` 최신본 받기 + GC2/GC3 `gc_automation.py` 기존과 동일 동작 확인  
 > **GC1 장비 PC(은규)에서 할 일:** repo push 후 이 문서·`EXPECTED_PCS.json` 전달
+>
+> **2026-12-14 (GC2)**: KCH 가 `C:\Users\Public\Documents\ChemStation\1\KCH` 로 옮겨졌습니다. 이 문서의 GC2 `Desktop\KCH` 는 그 경로로 읽으세요(GC3 는 그대로). 사용자 환경변수 `EXCEL_OUTPUT_DIR` 를 같은 경로로 두고, `scripts/verify_gc2_setup.ps1` 은 그 값을 먼저 봅니다. 자동 시작·재시작은 `docs/rules/EQUIPMENT_PC.md` 「GC2 watch 운영」.
 
 ---
 
@@ -67,8 +69,8 @@ notepad deploy\gc_automation.env.gc2
 | `EXCEL_OUTPUT_DIR` | `Desktop\KCH` | `박은규` 아님 |
 | `CHEMSTATION_MODE` | `8860` (GC3: `chem32`) | `gc1` 아님 |
 | `REQUIRED_HOTSPOT` | `iptime,iptime 2,iptime_5G` (구 `AndroidHotspot5841`) | `iPhone` 아님 |
-| `IPTIME_WIFI_PSK` | `12121212` — 부팅 시 WLAN 자동 연결 (`gc_wifi_autoconnect.py`) | — |
-| `NAVER_EMAIL` | `kimcha0809@...` | `john3556@...` 아님 |
+| `IPTIME_WIFI_PSK` | `<공유기 비밀번호, 저장소에 적지 않음>` — 부팅 시 WLAN 자동 연결 (`gc_wifi_autoconnect.py`) | — |
+| `NAVER_EMAIL` | 차헌 네이버 주소 (env 에만) | GC1/GC4 계정 아님 |
 
 **repo의 `deploy/gc_automation.env.gc2` 를 그대로 덮어쓰지 말 것** — 기존 앱비밀번호 유지.
 
@@ -83,7 +85,7 @@ notepad deploy\gc_automation.env.gc2
 | `iptime_5G` |
 
 - env: `REQUIRED_HOTSPOT=iptime,iptime 2,iptime_5G` (쉼표 구분)
-- env: `IPTIME_WIFI_PSK=12121212` — 재부팅 후 iptime 자동 연결 (`gc_wifi_autoconnect.py`, `gc_install_autostart.bat`)
+- env: `IPTIME_WIFI_PSK=<공유기 비밀번호>` — 재부팅 후 iptime 자동 연결 (`gc_wifi_autoconnect.py`, `gc_install_autostart.bat`)
 - PC가 세 SSID 중 **어디에 붙어 있어도** GC2 역할(acam → xlsx → 메일)만 수행하면 됨. GC1·데이터 PC 설정은 변경 없음.
 - 참고: `deploy/machine_profile.reference.gc8860.json`
 
@@ -163,7 +165,7 @@ python gc_automation.py --verify
 gc_verify.bat
 ```
 
-watch 가 한 번이라도 돌았으면 `Desktop\KCH\MMDDHHmm.txt` heartbeat ±5분 검사.
+watch 가 한 번이라도 돌았으면 KCH 폴더의 `MMDDHHmm.txt` heartbeat ±5분 검사.
 
 ---
 
@@ -216,7 +218,7 @@ python gc_automation.py --watch
 python gc_automation.py --force
 ```
 
-`kimcha0809@naver.com` 수신·보낸메일함에 `GC 분석 결과` + xlsx 첨부.
+차헌 네이버(env `MAIL_TO`) 수신·보낸메일함에 `GC 분석 결과` + xlsx 첨부.
 
 ---
 

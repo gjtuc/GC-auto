@@ -6,7 +6,7 @@ REM gc_verify.bat — GC 자동화 정상 여부 (다른 PC에서도 이것만 �
 
 REM
 
-REM   확인: 바탕화면 MMDDHHmm.txt (예: 06151513.txt)
+REM   확인: MMDDHHmm.txt (예: 06151513.txt) — GC2/GC3 는 바탕화면\KCH 폴더
 
 REM   조건: 파일명 시각 ↔ 지금 시각 차이 ±5분 이내
 
@@ -29,7 +29,7 @@ if errorlevel 1 (
 
     echo.
 
-    echo  [FAIL] 바탕화면 MMDDHHmm.txt 가 현재 시각 ±5분 밖입니다.
+    echo  [FAIL] MMDDHHmm.txt (KCH 폴더) 가 현재 시각 ±5분 밖입니다.
 
     echo         --watch 가 멈췄을 수 있습니다. gc_start_watch.bat 실행.
 

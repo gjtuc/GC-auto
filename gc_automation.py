@@ -13,7 +13,7 @@ gc_automation.py — ChemStation / GC1 자동 정리 (CLI 진입점)
 
   PC 명칭: docs/PC_NAMING.md
   · GC1 장비 PC (은규)  → **표기 GC4** Desktop\\박은규\\_GC자동화\\gc_automation.env
-    · GC2/GC3 장비 PC (차헌·차완) → Desktop\\KCH\\gc_automation.env
+    · GC2/GC3 장비 PC (차헌·차완) → KCH 폴더\\gc_automation.env (GC2=ChemStation\\1\\KCH, GC3=Desktop\\KCH)
     · 은규 PC / 차헌 PC → Desktop\\.cursor\\ 또는 gc-data-pc (본 스크립트 실행 금지)
 
   명칭: docs/PC_NAMING.md · Autochro 동의어 gc1≡gc4: gc_identity.py
@@ -31,7 +31,7 @@ gc_automation.py — ChemStation / GC1 자동 정리 (CLI 진입점)
   (A)와 (B)는 **독립**. 상세 아키텍처: gc_architecture.py (문서 전용)
 
   GC1 장비 PC (은규): gc_autochro → gc_gc1 → gc_mailer, env=Desktop\\박은규
-  GC2/GC3 장비 PC (차헌): gc_chemstation / gc_chem32, env=Desktop\\KCH
+  GC2 장비 PC (차완·차헌 공유) / GC3 장비 PC (차헌): gc_chemstation / gc_chem32, env=KCH 폴더 (EXCEL_OUTPUT_DIR)
   메일 수신·계산은 각 연구원의 데이터 PC (은규 PC / 차헌 PC) 에서 처리.
 
 =============================================================================
@@ -42,7 +42,7 @@ gc_automation.py — ChemStation / GC1 자동 정리 (CLI 진입점)
   GC1: iPhone, 핫스pot **세션당** PDF·엑셀·메일 1회, 쿨다운·슬롯 없음
 
 =============================================================================
-[사용자/Cursor 개시 → force]
+[사용자/에이전트(Claude) 개시 → force]
 =============================================================================
 
   gc_request.message_is_initiation("진행") → handle_user_message()
@@ -106,11 +106,11 @@ from gc_wifi import check_runtime_gate
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Cursor / --user-message 종료 코드 (다른 PC 스크립트에서도 동일하게 사용)
+# 에이전트(Claude) / --user-message 종료 코드 (다른 PC 스크립트에서도 동일하게 사용)
 EXIT_OK = 0              # 개시 문구 → force 완료 + heartbeat ±5분 OK / 작업자 전환 OK
 EXIT_NEED_REPAIR = 1     # force 했지만 heartbeat FAIL → watch 등 수리 필요
-EXIT_NOT_INITIATION = 2  # 개시 문구 아님 → 일반 Cursor 작업
-EXIT_NEED_OPERATOR = 3   # GC2 공유: 차완/차헌 미지정 → Cursor가 한 번 더 질문
+EXIT_NOT_INITIATION = 2  # 개시 문구 아님 → 에이전트 일반 작업
+EXIT_NEED_OPERATOR = 3   # GC2 공유: 차완/차헌 미지정 → 에이전트가 한 번 더 질문
 
 
 def apply_env_overrides(
@@ -161,8 +161,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--user-message",
         metavar="TEXT",
         help=(
-            "Cursor용. 맥락 없는 개시 문구면 force 우선 → "
-            f"바탕화면 MMDDHHmm.txt ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증. "
+            "에이전트(Claude)용. 맥락 없는 개시 문구면 force 우선 → "
+            f"heartbeat MMDDHHmm.txt(GC2/GC3: KCH 폴더) ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증. "
             "exit 0/1/2"
         ),
     )
@@ -233,15 +233,18 @@ def config_from_args(args: argparse.Namespace, script_dir: str) -> AppConfig:
         except InvalidSampleNameError as exc:
             print(f"[오류] --sample-name 무효 — {exc}")
             raise SystemExit(2) from exc
+    # --data-path 없이 --sequence-folder 만 줘도 프로필·env 기본 Data 루트로 검증
+    # (예전에는 args.data_path=None 이 그대로 넘어가 TypeError 로 죽었음)
+    data_path = args.data_path or resolve_data_path()
     sequence_folder = args.sequence_folder
     if sequence_folder:
         try:
-            sequence_folder = validate_sequence_folder(sequence_folder, args.data_path)
+            sequence_folder = validate_sequence_folder(sequence_folder, data_path)
         except InvalidSequenceFolderError as exc:
             print(f"[오류] --sequence-folder 무효 — {exc}")
             raise SystemExit(2) from exc
     return AppConfig(
-        data_path=args.data_path or resolve_data_path(),
+        data_path=data_path,
         chemstation_mode=args.chemstation_mode
         if args.chemstation_mode != "auto"
         else profile.chemstation_mode,
@@ -329,7 +332,7 @@ def submit_force_request(config: AppConfig, script_dir: str, trigger_text: str) 
 
 def verify_system_health() -> int:
     """
-    [2단계] GC 전체 OK 여부 — **오직** 바탕화면 MMDDHHmm.txt ±5분.
+    [2단계] GC 전체 OK 여부 — **오직** heartbeat MMDDHHmm.txt ±5분 (GC2/GC3: KCH 폴더).
 
     --watch가 돌면 gc_status.py 가 1분마다 06151513.txt 처럼
     파일 이름을 현재 시각으로 바꿉니다. 이름이 5분 이상 밀리면 watch 멈춤으로 봅니다.
@@ -362,14 +365,14 @@ def _apply_gc2_operator_from_message(text: str, excel_output_dir: str) -> Option
 
 def handle_user_message(text: str, config: AppConfig) -> int:
     """
-    Cursor가 호출하는 진입점.
+    에이전트(Claude)가 호출하는 진입점.
 
     순서가 중요합니다:
       0) GC2: 「차완」「차헌」만 → 작업자 전환 (force 없음)
       1) 개시 문구인지 판별 (gc_request.message_is_initiation)
       1b) GC2 공유: 개시인데 작업자 없으면 EXIT_NEED_OPERATOR(3)
       2) force 우선 (submit_force_request)
-      3) heartbeat ±5분만 검증 — OK면 Cursor 추가 작업 금지
+      3) heartbeat ±5분만 검증 — OK면 에이전트 추가 작업 금지
     """
     from gc_mailer import load_dotenv_files
     from gc_operator import (
@@ -387,7 +390,7 @@ def handle_user_message(text: str, config: AppConfig) -> int:
         return EXIT_OK
 
     if not message_is_initiation(text):
-        print("[안내] 개시 문구 아님 — Cursor가 일반 작업 진행")
+        print("[안내] 개시 문구 아님 — 에이전트가 일반 작업 진행")
         return EXIT_NOT_INITIATION
 
     if dual:
@@ -404,7 +407,7 @@ def handle_user_message(text: str, config: AppConfig) -> int:
     force_config = config_for_user_request(config, request) if request else force_config_from(config)
     submit_force_request(force_config, SCRIPT_DIR, trigger)
 
-    print(f"[2/2] 바탕화면 MMDDHHmm.txt ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증")
+    print(f"[2/2] heartbeat MMDDHHmm.txt ±{HEARTBEAT_TOLERANCE_MINUTES}분 검증")
     deadline = time.time() + 90
     check = verify_desktop_heartbeat(HEARTBEAT_TOLERANCE_MINUTES)
     while not check.ok and time.time() < deadline:
@@ -416,7 +419,7 @@ def handle_user_message(text: str, config: AppConfig) -> int:
         print("[완료] GC 자동화 정상 — 추가 수리 불필요")
         return EXIT_OK
 
-    print("[필요] heartbeat 비정상 — Cursor가 watch 재시작 등 force 외 작업 진행")
+    print("[필요] heartbeat 비정상 — 에이전트가 watch 재시작 등 force 외 작업 진행")
     return EXIT_NEED_REPAIR
 
 
