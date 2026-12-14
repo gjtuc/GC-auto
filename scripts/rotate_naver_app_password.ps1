@@ -25,6 +25,12 @@
   asr-sentence-reading-worker). Off by default. Cloud Run picks up ':latest' only for new
   instances, so deploy a new revision afterwards.
   With -UpdateGithubSecret it also sets GitHub Actions secret ASR_SMTP_PASS in -GithubRepo.
+  With -RedeployCloudRun it starts a new revision of each -CloudRunServices service (a label
+  change only; image and settings stay), so they read the new secret version.
+  With -UploadAsrRuntime it re-runs A-sentence-reading's upload_gcs_runtime_secrets.py, which
+  rebuilds gs://asr-runtime-secrets-*/secrets/asr-runtime.env from Secret Manager.
+  -All = -TestImap -UpdateGcpSecret -UpdateGithubSecret -RedeployCloudRun -UploadAsrRuntime
+  (use it on the PC that has gcloud and gh signed in; on other PCs use -TestImap only).
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\rotate_naver_app_password.ps1 -Account someone@naver.com -DryRun
@@ -40,9 +46,19 @@ param(
     [string]$GcpProject = "peaceful-basis-503207-t4",
     [string]$GcpSecret = "st-auth-smtp-password",
     [switch]$UpdateGithubSecret,
-    [string]$GithubRepo = "gjtuc/A-sentence-reading"
+    [string]$GithubRepo = "gjtuc/A-sentence-reading",
+    [switch]$RedeployCloudRun,
+    [string[]]$CloudRunServices = @("st-trading-ui", "asr-sentence-reading", "asr-sentence-reading-worker"),
+    [string]$CloudRunRegion = "asia-northeast3",
+    [switch]$UploadAsrRuntime,
+    [string]$AsrUploadScript = "D:\A-sentence-reading\scripts\upload_gcs_runtime_secrets.py",
+    [switch]$All
 )
 $ErrorActionPreference = "Stop"
+if ($All) { $TestImap = $true; $UpdateGcpSecret = $true; $UpdateGithubSecret = $true; $RedeployCloudRun = $true; $UploadAsrRuntime = $true }
+if (($RedeployCloudRun -or $UploadAsrRuntime) -and -not $UpdateGcpSecret) {
+    Write-Host "Note: -RedeployCloudRun / -UploadAsrRuntime only help after the secret is updated (-UpdateGcpSecret)."
+}
 
 $Pairs = [ordered]@{
     "NAVER_APP_PASSWORD"    = "NAVER_EMAIL"
@@ -118,8 +134,13 @@ if (-not $plan) { Write-Host "  (none)" }
 $plan | ForEach-Object { Write-Host ("  {0}  [{1}]" -f $_.Path, ($_.Keys -join ', ')) }
 if ($UpdateGcpSecret) { Write-Host "  GCP Secret Manager: $GcpProject / $GcpSecret (new version)" }
 if ($UpdateGithubSecret) { Write-Host "  GitHub Actions secret: $GithubRepo / ASR_SMTP_PASS" }
+if ($RedeployCloudRun) { Write-Host "  Cloud Run new revision: $($CloudRunServices -join ', ') ($GcpProject, $CloudRunRegion)" }
+if ($UploadAsrRuntime) {
+    $found = Test-Path -LiteralPath $AsrUploadScript
+    Write-Host "  Re-upload asr-runtime.env via $AsrUploadScript $(if (-not $found) { '(NOT FOUND)' })"
+}
 if ($DryRun) { Write-Host "`nDry run: nothing changed."; return }
-if (-not $plan -and -not $UpdateGcpSecret -and -not $UpdateGithubSecret) { return }
+if (-not $plan -and -not $UpdateGcpSecret -and -not $UpdateGithubSecret -and -not $RedeployCloudRun -and -not $UploadAsrRuntime) { return }
 
 # ---------- 3. ask once, hidden ----------
 $s1 = Read-Host "New Naver app password for $Account" -AsSecureString
@@ -184,9 +205,36 @@ if ($UpdateGcpSecret) {
 }
 # ---------- 7. optional GitHub Actions secret (A-sentence-reading CD) ----------
 if ($UpdateGithubSecret) {
-    $pw | & gh secret set ASR_SMTP_PASS -R $GithubRepo
-    if ($LASTEXITCODE -ne 0) { Write-Host "  GitHub: gh secret set failed (exit $LASTEXITCODE)" }
-    else { Write-Host "  GitHub: ASR_SMTP_PASS updated in $GithubRepo" }
+    # PowerShell 5.1 adds a newline when piping to an exe, so feed gh from a file without one.
+    $tmpg = Join-Path $env:TEMP ("ng-" + [guid]::NewGuid().ToString("n"))
+    try {
+        [IO.File]::WriteAllText($tmpg, $pw, (New-Object Text.UTF8Encoding($false)))
+        cmd /c "gh secret set ASR_SMTP_PASS -R $GithubRepo < `"$tmpg`""
+        if ($LASTEXITCODE -ne 0) { Write-Host "  GitHub: gh secret set failed (exit $LASTEXITCODE)" }
+        else { Write-Host "  GitHub: ASR_SMTP_PASS updated in $GithubRepo" }
+    } finally { Remove-Item -LiteralPath $tmpg -Force -ErrorAction SilentlyContinue }
 }
 $pw = $null; [GC]::Collect()
+
+# ---------- 8. optional Cloud Run new revisions (they read ':latest' at start) ----------
+if ($RedeployCloudRun) {
+    $tag = Get-Date -Format "yyyyMMdd-HHmmss"
+    foreach ($svc in $CloudRunServices) {
+        $before = & gcloud run services describe $svc --region=$CloudRunRegion --project=$GcpProject --format="value(status.latestReadyRevisionName)" 2>$null
+        & gcloud run services update $svc --region=$CloudRunRegion --project=$GcpProject --update-labels="smtp-pw-rotated=$tag" --quiet 2>$null | Out-Null
+        $rc = $LASTEXITCODE
+        $after = & gcloud run services describe $svc --region=$CloudRunRegion --project=$GcpProject --format="value(status.latestReadyRevisionName)" 2>$null
+        if ($rc -eq 0 -and $after -and $after -ne $before) { Write-Host "  Cloud Run: $svc  $before -> $after" }
+        else { Write-Host "  Cloud Run: $svc  NOT redeployed (exit $rc, revision $after). Check in the console." }
+    }
+}
+
+# ---------- 9. optional asr-runtime.env re-upload (reads the new secret version itself) ----------
+if ($UploadAsrRuntime) {
+    if (Test-Path -LiteralPath $AsrUploadScript) {
+        & python -I $AsrUploadScript
+        if ($LASTEXITCODE -ne 0) { Write-Host "  asr-runtime.env upload failed (exit $LASTEXITCODE)" }
+        else { Write-Host "  asr-runtime.env re-uploaded" }
+    } else { Write-Host "  asr-runtime.env: $AsrUploadScript not found, skipped" }
+}
 Write-Host "Done. Restart running GC scripts (data_pc watch, gc_automation) so they reload the env."
