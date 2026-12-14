@@ -216,25 +216,50 @@ if ($UpdateGithubSecret) {
 }
 $pw = $null; [GC]::Collect()
 
+# Run a native command without letting its stderr stop the script.
+# PowerShell 5.1 turns redirected stderr lines (gcloud's "Deploying...") into NativeCommandError,
+# which $ErrorActionPreference = "Stop" makes fatal. Returns @{ Out = stdout lines; Rc = exit code }.
+function Invoke-Native([scriptblock]$cmd) {
+    $ErrorActionPreference = "Continue"
+    $all = & $cmd 2>&1
+    $rc = $LASTEXITCODE
+    $out = @($all | Where-Object { $_ -isnot [Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
+    @{ Out = $out; Rc = $rc }
+}
+
 # ---------- 8. optional Cloud Run new revisions (they read ':latest' at start) ----------
 if ($RedeployCloudRun) {
     $tag = Get-Date -Format "yyyyMMdd-HHmmss"
     foreach ($svc in $CloudRunServices) {
-        $before = & gcloud run services describe $svc --region=$CloudRunRegion --project=$GcpProject --format="value(status.latestReadyRevisionName)" 2>$null
-        & gcloud run services update $svc --region=$CloudRunRegion --project=$GcpProject --update-labels="smtp-pw-rotated=$tag" --quiet 2>$null | Out-Null
-        $rc = $LASTEXITCODE
-        $after = & gcloud run services describe $svc --region=$CloudRunRegion --project=$GcpProject --format="value(status.latestReadyRevisionName)" 2>$null
-        if ($rc -eq 0 -and $after -and $after -ne $before) { Write-Host "  Cloud Run: $svc  $before -> $after" }
-        else { Write-Host "  Cloud Run: $svc  NOT redeployed (exit $rc, revision $after). Check in the console." }
+        try {
+            $fmt = "value(status.latestReadyRevisionName)"
+            $before = (Invoke-Native { gcloud run services describe $svc --region=$CloudRunRegion --project=$GcpProject --format=$fmt }).Out -join ""
+            Write-Host "  Cloud Run: deploying $svc (1-2 min)..."
+            $rc = (Invoke-Native { gcloud run services update $svc --region=$CloudRunRegion --project=$GcpProject --update-labels="smtp-pw-rotated=$tag" --quiet }).Rc
+            $after = (Invoke-Native { gcloud run services describe $svc --region=$CloudRunRegion --project=$GcpProject --format=$fmt }).Out -join ""
+            if ($rc -eq 0 -and $after -and $after -ne $before) { Write-Host "  Cloud Run: $svc  $before -> $after" }
+            else { Write-Host "  Cloud Run: $svc  NOT redeployed (exit $rc, revision $after). Check in the console." }
+        } catch { Write-Host "  Cloud Run: $svc  error: $($_.Exception.Message)" }
     }
 }
 
 # ---------- 9. optional asr-runtime.env re-upload (reads the new secret version itself) ----------
 if ($UploadAsrRuntime) {
     if (Test-Path -LiteralPath $AsrUploadScript) {
-        & python -I $AsrUploadScript
-        if ($LASTEXITCODE -ne 0) { Write-Host "  asr-runtime.env upload failed (exit $LASTEXITCODE)" }
+        # The repo's venv has google-cloud-storage; plain python may not.
+        $asrRoot = Split-Path (Split-Path $AsrUploadScript)
+        $py = Join-Path $asrRoot "venv\Scripts\python.exe"
+        if (-not (Test-Path -LiteralPath $py)) { $py = "python" }
+        # The upload script only looks for gcloud.cmd under Program Files; point it at the one on PATH.
+        $gc = Get-Command gcloud.cmd -ErrorAction SilentlyContinue | Select-Object -First 1
+        $env:NPW_ASR_UPLOAD = $AsrUploadScript
+        $env:NPW_GCLOUD = $(if ($gc) { $gc.Source } else { "" })
+        $shim = "import importlib.util,os,sys;p=os.environ['NPW_ASR_UPLOAD'];s=importlib.util.spec_from_file_location('ugs',p);m=importlib.util.module_from_spec(s);sys.argv=[p];s.loader.exec_module(m);g=os.environ.get('NPW_GCLOUD');m._gcloud=(lambda:g) if g else m._gcloud;raise SystemExit(m.main())"
+        $r = Invoke-Native { & $py -I -c $shim }
+        $r.Out | ForEach-Object { Write-Host "    $_" }
+        if ($r.Rc -ne 0) { Write-Host "  asr-runtime.env upload failed (exit $($r.Rc))" }
         else { Write-Host "  asr-runtime.env re-uploaded" }
+        Remove-Item Env:NPW_ASR_UPLOAD, Env:NPW_GCLOUD -ErrorAction SilentlyContinue
     } else { Write-Host "  asr-runtime.env: $AsrUploadScript not found, skipped" }
 }
 Write-Host "Done. Restart running GC scripts (data_pc watch, gc_automation) so they reload the env."
