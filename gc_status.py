@@ -4,7 +4,7 @@ gc_status.py — 감시 상태 표시 (KCH TXT/JSON + heartbeat MMDDHHmm.txt, GC
 
 =============================================================================
 [heartbeat MMDDHHmm.txt — GC 전체 OK 판정]
-  위치: GC2/GC3 = Desktop\\KCH (KCH 없거나 GC_HEARTBEAT_ON_DESKTOP=1 이면 바탕화면),
+  위치: GC2/GC3 = KCH 폴더(EXCEL_OUTPUT_DIR. GC2=ChemStation\\1\\KCH, GC3=Desktop\\KCH) (KCH 없거나 GC_HEARTBEAT_ON_DESKTOP=1 이면 바탕화면),
         GC4 = 박은규\\_GC자동화, 그 밖 = 바탕화면
 =============================================================================
 
@@ -25,7 +25,7 @@ gc_status.py — 감시 상태 표시 (KCH TXT/JSON + heartbeat MMDDHHmm.txt, GC
   bat: gc_verify.bat
 
 [상세 상태 — 선택]
-  Desktop\\KCH\\GC_감시_상태.txt, gc_watch_status.bat, --status
+  KCH 폴더\\GC_감시_상태.txt, gc_watch_status.bat, --status
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def get_desktop_dir() -> str:
     heartbeat txt 폴더 (이름은 예전 그대로 ``get_desktop_dir``).
 
     GC1/GC4: ``박은규\\_GC자동화`` (자동화 전용 — 데이터 xlsx·pdf 와 분리).
-    GC2/GC3: ``Desktop\\KCH`` (EXCEL_OUTPUT_DIR). 2026-12 부터 바탕화면 대신 KCH.
+    GC2/GC3: KCH 폴더 (EXCEL_OUTPUT_DIR — GC2=ChemStation\\1\\KCH, GC3=Desktop\\KCH). 2026-12 부터 바탕화면 대신 KCH.
              KCH 폴더가 없거나 env ``GC_HEARTBEAT_ON_DESKTOP=1`` 이면 예전처럼 바탕화면.
     """
     from gc_identity import is_autochro_instance
@@ -80,9 +80,17 @@ def _kch_heartbeat_dir(instance: str, excel_out: str) -> Optional[str]:
         return None
     if os.getenv("GC_HEARTBEAT_ON_DESKTOP", "").strip().lower() in ("1", "true", "yes"):
         return None
-    from gc_config import EXCEL_OUTPUT_DIR
+    if not excel_out:
+        # 환경변수가 안 보이는 창(예: gc_watch_status.bat 의 python -c): env 탐색으로 KCH 결정
+        try:
+            from gc_profiles import bootstrap_env, script_dir
 
-    kch = os.path.normpath(excel_out or EXCEL_OUTPUT_DIR)
+            excel_out, _ = bootstrap_env(script_dir())
+        except Exception:
+            from gc_config import EXCEL_OUTPUT_DIR
+
+            excel_out = EXCEL_OUTPUT_DIR
+    kch = os.path.normpath(excel_out)
     if not os.path.isdir(kch):
         return None
     return kch
@@ -306,7 +314,7 @@ def _update_desktop_heartbeat(
     status_code: str | None = None,
 ) -> None:
     """
-    heartbeat MMDDHHmm.txt (GC2/GC3: Desktop\\KCH) — **GC 전체 OK 검증의 유일한 근거**.
+    heartbeat MMDDHHmm.txt (GC2/GC3: KCH 폴더) — **GC 전체 OK 검증의 유일한 근거**.
 
     필수 핫스팟 연결 + alive 일 때만 매 tick:
       · 06151513.txt 처럼 파일 **이름**을 현재 시각으로 rename

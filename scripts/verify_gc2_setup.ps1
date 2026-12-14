@@ -5,7 +5,15 @@
 
 $ErrorActionPreference = 'Continue'
 $desktop = [Environment]::GetFolderPath('Desktop')
-$kchDir = Join-Path $desktop 'KCH'
+# KCH folder: EXCEL_OUTPUT_DIR (process, then User env var) first.
+# GC2 moved KCH next to ChemStation in 2026-12; GC3 still uses Desktop\KCH.
+$kchDir = $env:EXCEL_OUTPUT_DIR
+if (-not $kchDir) { $kchDir = [Environment]::GetEnvironmentVariable('EXCEL_OUTPUT_DIR', 'User') }
+if (-not $kchDir) {
+    $publicKch = 'C:\Users\Public\Documents\ChemStation\1\KCH'
+    if (Test-Path -LiteralPath (Join-Path $publicKch 'gc_automation.env')) { $kchDir = $publicKch }
+    else { $kchDir = Join-Path $desktop 'KCH' }
+}
 $envFile = Join-Path $kchDir 'gc_automation.env'
 $profileFile = Join-Path $kchDir 'machine_profile.json'
 $repo = $PSScriptRoot | Split-Path -Parent
@@ -21,7 +29,8 @@ function Write-Check($label, $ok, $detail) {
 }
 
 Write-Host ""
-Write-Host '=== Step 9 - GC2/GC3 equipment PC (Desktop\KCH) ===' -ForegroundColor Cyan
+Write-Host '=== Step 9 - GC2/GC3 equipment PC (KCH folder) ===' -ForegroundColor Cyan
+Write-Host "      KCH: $kchDir"
 Write-Host ""
 
 Write-Check "repo gc_automation.py" (Test-Path (Join-Path $repo 'gc_automation.py')) $repo
@@ -32,7 +41,7 @@ $gc1Bleed = $false
 if (Test-Path -LiteralPath $envFile) {
     $envRaw = Get-Content -LiteralPath $envFile -Raw -Encoding UTF8
     $hasGc2 = $envRaw -match '(?m)^GC_INSTANCE\s*=\s*gc[23]'
-    $hasKch = $envRaw -match 'Desktop\\KCH|Desktop/KCH'
+    $hasKch = $envRaw -match '(?m)^EXCEL_OUTPUT_DIR\s*=.*KCH'
     $noIphone = -not ($envRaw -match '(?m)^REQUIRED_HOTSPOT\s*=\s*iPhone')
     $noJohn = -not ($envRaw -match 'john3556@naver\.com')
     $noGc1Mode = -not ($envRaw -match '(?m)^CHEMSTATION_MODE\s*=\s*gc1')
