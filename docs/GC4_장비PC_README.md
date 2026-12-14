@@ -56,8 +56,8 @@
 | `NAVER_EMAIL` / `NAVER_APP_PASSWORD` | 발송용 (장비 PC env) |
 | `AUTOCHRO_ENABLED=1` | Autochro UI 자동화 on |
 
-`gc_config.TARGET_EMAIL` 코드 기본값(`kimcha0809@...`)은 **차헌 레거시**입니다.  
-실제 발송 주소는 **env `MAIL_TO`** 가 우선합니다.
+`gc_config.TARGET_EMAIL` 코드 기본값은 비어 있습니다.  
+발송 주소는 **env `MAIL_TO`** 에만 둡니다 (없으면 메일을 보내지 않음).
 
 ---
 

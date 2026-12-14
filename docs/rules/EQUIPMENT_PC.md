@@ -30,8 +30,8 @@ env `GC_INSTANCE=gc4` (또는 레거시 `gc1`).
 
 | 사용자 | 말 | MAIL_TO |
 |--------|-----|---------|
-| 차완 | `차완` | `yangcw0103@kier.re.kr` |
-| 차헌 | `차헌` | `kimcha0809@naver.com` |
+| 차완 | `차완` | env `MAIL_TO_CHAWAN` 값 |
+| 차헌 | `차헌` | env `MAIL_TO_CHAHEON` 값 |
 
 1. 사용자가 **「차완」또는「차헌」만** → `--user-message` 로 작업자 전환 (force 없음). watch도 즉시 그 메일 사용.
 2. 개시 문구에 작업자가 있으면 (`차완 진행`, `차헌 작업해줘`) → 그대로 `--user-message` force.

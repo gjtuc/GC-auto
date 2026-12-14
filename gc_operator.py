@@ -3,8 +3,9 @@
 gc_operator.py — GC2 공유 장비: 차완 / 차헌 작업자 → 메일 수신처
 
 GC2 한 대를 두 연구원이 사용:
-  차완 → MAIL_TO_CHAWAN (기본 yangcw0103@kier.re.kr)
-  차헌 → MAIL_TO_CHAHEON (기본 kimcha0809@naver.com)
+  차완 → env MAIL_TO_CHAWAN
+  차헌 → env MAIL_TO_CHAHEON
+  (실제 주소는 장비 PC 의 gc_automation.env 에만. 공개 저장소에 적지 않음)
 
 활성 작업자는 KCH 폴더(EXCEL_OUTPUT_DIR — GC2=ChemStation\\1\\KCH, GC3=Desktop\\KCH)의 .gc_operator.json 에 저장.
 watch / force 발송 시마다 다시 읽어 MAIL_TO 를 결정한다.
@@ -30,10 +31,9 @@ OPERATOR_ALIASES = {
     "kimcha": OPERATOR_CHAHEON,
 }
 
-DEFAULT_MAIL_BY_OPERATOR = {
-    OPERATOR_CHAWAN: "yangcw0103@kier.re.kr",
-    OPERATOR_CHAHEON: "kimcha0809@naver.com",
-}
+# 코드 기본 주소 없음 — env 에만 둔다. (GC2 공유 모드는 두 env 가 다 있을 때만 켜지므로
+# 예전 코드 기본값은 실제 발송에 쓰이지 않았음)
+DEFAULT_MAIL_BY_OPERATOR: dict[str, str] = {}
 
 OPERATOR_FILE_NAME = ".gc_operator.json"
 
@@ -55,8 +55,8 @@ _OPERATOR_TOKEN_RE = re.compile(
 
 ASK_OPERATOR_MESSAGE = (
     "GC2 작업자를 지정해 주세요: 「차완」또는「차헌」\n"
-    "  차완 → yangcw0103@kier.re.kr\n"
-    "  차헌 → kimcha0809@naver.com"
+    "  차완 → env MAIL_TO_CHAWAN 주소\n"
+    "  차헌 → env MAIL_TO_CHAHEON 주소"
 )
 
 
@@ -88,12 +88,12 @@ def mail_for_operator(operator: str) -> str:
     if op == OPERATOR_CHAWAN:
         return (
             os.getenv("MAIL_TO_CHAWAN", "").strip()
-            or DEFAULT_MAIL_BY_OPERATOR[OPERATOR_CHAWAN]
+            or DEFAULT_MAIL_BY_OPERATOR.get(OPERATOR_CHAWAN, "")
         )
     if op == OPERATOR_CHAHEON:
         return (
             os.getenv("MAIL_TO_CHAHEON", "").strip()
-            or DEFAULT_MAIL_BY_OPERATOR[OPERATOR_CHAHEON]
+            or DEFAULT_MAIL_BY_OPERATOR.get(OPERATOR_CHAHEON, "")
         )
     return ""
 

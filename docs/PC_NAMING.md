@@ -19,8 +19,8 @@
 | 이름 | 담당 GC | 역할 |
 |------|---------|------|
 | **은규** | **GC4** (구 GC1) | Autochro 장비 사용자 |
-| **차헌** | GC2, GC3 | GC2/GC3 사용자 (메일 `kimcha0809@naver.com`) |
-| **차완** | GC2 (공유) | GC2 장비 PC 공동 사용 (메일 `yangcw0103@kier.re.kr`) · **차완 PC** = 별도 데이터 PC |
+| **차헌** | GC2, GC3 | GC2/GC3 사용자 (메일 = env `MAIL_TO_CHAHEON` / `MAIL_TO`) |
+| **차완** | GC2 (공유) | GC2 장비 PC 공동 사용 (메일 = env `MAIL_TO_CHAWAN`) · **차완 PC** = 별도 데이터 PC |
 
 GC2는 차헌·차완이 **같은 장비 PC**를 씀. 에이전트(Claude)에게「차완」「차헌」이라고 말하면 작업자 전환 → `gc_operator.py` / `.gc_operator.json`.
 

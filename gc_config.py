@@ -129,9 +129,9 @@ def hotspot_reconnect_min_sec(chemstation_mode: str = "auto") -> int:
 # 메일 (네이버 SMTP)
 # ---------------------------------------------------------------------------
 
-# 레거시 기본 수신 주소 — **차헌 PC** 메일(kimcha). 실제 발송은 env MAIL_TO 우선.
-# GC1 장비 PC 운영 시 MAIL_TO 는 **은규 PC** 네이버 주소로 바꿀 것 (장비 env에서 설정).
-TARGET_EMAIL = "kimcha0809@naver.com"
+# 수신 주소는 env MAIL_TO (GC2 공유는 MAIL_TO_CHAWAN / MAIL_TO_CHAHEON) 에만 둔다.
+# 공개 저장소라 코드 기본 주소 없음 — MAIL_TO 가 없으면 발송하지 않고 오류를 낸다.
+TARGET_EMAIL = ""
 NAVER_SMTP_HOST = "smtp.naver.com"
 NAVER_SMTP_PORT = 587
 

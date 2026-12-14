@@ -239,9 +239,9 @@ GC_INSTANCE=gc2
 EXCEL_OUTPUT_DIR=C:\Users\User\Desktop\KCH
 CHEMSTATION_MODE=8860
 REQUIRED_HOTSPOT=AndroidHotspot5841
-NAVER_EMAIL=kimcha0809@naver.com
+NAVER_EMAIL=<차헌 네이버 주소>
 NAVER_APP_PASSWORD=<실제 앱비밀번호>
-MAIL_TO=kimcha0809@naver.com
+MAIL_TO=<차헌 네이버 주소>
 ```
 
 ```ini
@@ -305,8 +305,8 @@ AUTOCHRO_WINDOW_TITLE_PATTERN=Autochro-3000
 ### GC1 test (주석 처리 — Android + kimcha 연습용)
 ```ini
 # REQUIRED_HOTSPOT=AndroidHotspot5841
-# NAVER_EMAIL=kimcha0809@naver.com
-# MAIL_TO=kimcha0809@naver.com
+# NAVER_EMAIL=<차헌 네이버 주소>
+# MAIL_TO=<차헌 네이버 주소>
 ```
 
 ### GC1 Autochro/UI 튜닝 (선택)

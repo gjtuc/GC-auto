@@ -70,7 +70,7 @@ notepad deploy\gc_automation.env.gc2
 | `CHEMSTATION_MODE` | `8860` (GC3: `chem32`) | `gc1` 아님 |
 | `REQUIRED_HOTSPOT` | `iptime,iptime 2,iptime_5G` (구 `AndroidHotspot5841`) | `iPhone` 아님 |
 | `IPTIME_WIFI_PSK` | `<공유기 비밀번호, 저장소에 적지 않음>` — 부팅 시 WLAN 자동 연결 (`gc_wifi_autoconnect.py`) | — |
-| `NAVER_EMAIL` | `kimcha0809@...` | `john3556@...` 아님 |
+| `NAVER_EMAIL` | 차헌 네이버 주소 (env 에만) | GC1/GC4 계정 아님 |
 
 **repo의 `deploy/gc_automation.env.gc2` 를 그대로 덮어쓰지 말 것** — 기존 앱비밀번호 유지.
 
@@ -218,7 +218,7 @@ python gc_automation.py --watch
 python gc_automation.py --force
 ```
 
-`kimcha0809@naver.com` 수신·보낸메일함에 `GC 분석 결과` + xlsx 첨부.
+차헌 네이버(env `MAIL_TO`) 수신·보낸메일함에 `GC 분석 결과` + xlsx 첨부.
 
 ---
 
