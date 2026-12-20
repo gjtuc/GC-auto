@@ -204,9 +204,22 @@ GC3_YIELD_BASE_CO = 90000   # CO2_ppm  × 2  (4.5% → 90000)
 # 수율/전환율 교차검증 임계값 (%p)
 YIELD_OVER_CONV_TOLERANCE = 2.0    # 수율 > 전환율 — 이론상 불가
 CONV_OVER_H2_TOLERANCE = 40.0      # 주반응물 전환율 >> H2 수율 — feed 농도 오기재 전형 패턴
-GC3_CALIB = {'H2': 0.12736, 'CO': 0.01504, 'CH4': 0.03004, 'CO2': 0.01839, 'C2H4': 0.18072, 'C2H6': 0.05911}
+# GC3_CALIB = 면적 ÷ ppm (= 1 / 기울기[ppm/면적]).
+#   출처: 20261215 GC calibration (차헌 Origin 기울기). 이전 값은 26.06.09 측정:
+#   {'H2': 0.12736, 'CO': 0.01504, 'CH4': 0.03004, 'CO2': 0.01839, 'C2H4': 0.18072, 'C2H6': 0.05911}
+GC3_CALIB = {
+    'H2':   1 / 7.32324,    # 20261215 GC calibration (이전 0.12736, 26.06.09)
+    'CO':   1 / 65.43658,   # 20261215 GC calibration (이전 0.01504, 26.06.09)
+    'CH4':  1 / 31.07016,   # 20261215 GC calibration (이전 0.03004, 26.06.09)
+    'CO2':  1 / 51.55954,   # 20261215 GC calibration (이전 0.01839, 26.06.09)
+    'C2H2': 1 / 17.58462,   # 20261215 GC calibration (신규)
+    'C2H4': 1 / 17.24301,   # 20261215 GC calibration (이전 0.18072, 26.06.09)
+    'C2H6': 1 / 15.38936,   # 20261215 GC calibration (이전 0.05911, 26.06.09)
+}
 GC3_TIME_TCD = {'H2': (0.6, 0.8), 'CO': (1.8, 2.2), 'CO2': (6.0, 6.6)}
-GC3_TIME_FID = {'CH4': (3.0, 3.8), 'C2H4': (5.0, 5.25), 'C2H6': (5.26, 5.6)}
+# FID 창 — 20261215 GC calibration RT: CH4 3.396–3.401, C2H4 4.881–4.888, C2H2 5.155–5.179, C2H6 5.335–5.361분.
+# 이전(26.06.09~) C2H4 창 (5.0, 5.25)은 실제로 C2H2 피크 자리였다. 경계 5.0분은 dict 순서상 C2H4로 간다.
+GC3_TIME_FID = {'CH4': (3.0, 3.8), 'C2H4': (4.7, 5.0), 'C2H2': (5.0, 5.25), 'C2H6': (5.26, 5.6)}
 
 # [3] GC1 **장비** 교정 (Autochro) — 은규 PC에서 사용. RT/CALIB는 GC1 장비 PC 실측.
 #     TIME 1차값: gc_gc1.py DEFAULT_*_WINDOWS 와 동기화 (Step 7.2 — extract_gc1_rt_from_xlsx.py 로 검증)
@@ -2307,23 +2320,25 @@ def process_excel(input_file):
         all_warnings.extend(warn_t); all_warnings.extend(warn_f)
         df_p = pd.concat([df_t, df_f], axis=1).fillna(0)  # 열=가스, 행=Cycle — 시트 병합
         
-        for g in ['H2 Area', 'CO Area', 'CH4 Area', 'CO2 Area', 'C2H4 Area', 'C2H6 Area']:
+        for g in ['H2 Area', 'CO Area', 'CH4 Area', 'CO2 Area', 'C2H2 Area', 'C2H4 Area', 'C2H6 Area']:
             if g not in df_p.columns: df_p[g] = 0
-            
+
         df_result['H2 ppm'] = df_p['H2 Area'] / GC3_CALIB['H2']
         df_result['CO ppm'] = df_p['CO Area'] / GC3_CALIB['CO']
         df_result['CO2 ppm'] = df_p['CO2 Area'] / GC3_CALIB['CO2']
         df_result['C2H6 ppm'] = df_p['C2H6 Area'] / GC3_CALIB['C2H6']
         df_result['CH4 (%)'] = (df_p['CH4 Area'] / GC3_CALIB['CH4']) / 10000
         df_result['C2H4 (%)'] = (df_p['C2H4 Area'] / GC3_CALIB['C2H4']) / 10000
-        
+        df_result['C2H2 (%)'] = (df_p['C2H2 Area'] / GC3_CALIB['C2H2']) / 10000
+
         df_result['C2H6 Conversion (%)'] = ((feed_ppm['C2H6'] - df_result['C2H6 ppm']) / feed_ppm['C2H6']) * 100
         df_result['CO2 Conversion (%)'] = ((feed_ppm['CO2'] - df_result['CO2 ppm']) / feed_ppm['CO2']) * 100
         df_result['H2 Yield (%)'] = (df_result['H2 ppm'] / feed_ppm['H2_yield_base']) * 100
         df_result['CO Yield (%)'] = (df_result['CO ppm'] / feed_ppm['CO_yield_base']) * 100
         
-        cols = ['H2 Area', 'CO Area', 'CO2 Area', 'CH4 Area', 'C2H4 Area', 'C2H6 Area',
-                'C2H6 Conversion (%)', 'CO2 Conversion (%)', 'H2 Yield (%)', 'CO Yield (%)', 'CH4 (%)', 'C2H4 (%)']
+        cols = ['H2 Area', 'CO Area', 'CO2 Area', 'CH4 Area', 'C2H4 Area', 'C2H2 Area', 'C2H6 Area',
+                'C2H6 Conversion (%)', 'CO2 Conversion (%)', 'H2 Yield (%)', 'CO Yield (%)', 'CH4 (%)', 'C2H4 (%)',
+                'C2H2 (%)']
         gc3_suffix = '_GC3_DRE_계산완료' if reaction_target == 'DRE' else '_GC3_DRME_계산완료'
         out_name = _calc_output_path(input_file, gc3_suffix)
         _apply_gap_nan_rows(df_p, df_result, gap_cycles)
