@@ -320,7 +320,13 @@ Origin 2025b는 LabTalk 한 줄이 약 4,096자를 넘으면 오류로 멈추거
 
 - 실험(run)마다 **자기 시간 X 열**을 둔다. 다른 실험의 시간 열을 같이 쓰지 않는다(간격이 실험마다 다르다: 약 0.3 h ~ 1.05 h).
 - **시간 값은 주입마다 GC 엑셀에 찍힌 실제 시각으로 만든다** (2026-12-22 차헌 님 결정). 원시 GC 엑셀 TCD 시트의 피크 행 `Symmetry`에 주입 시각이 있다. 사이클 n의 시간 = **2 × 간격 + (n번째 주입 시각 − 첫 주입 시각)**, 간격 = (마지막 − 첫 주입 시각) ÷ (주입 수 − 1). 첫 점은 예전 평균 규칙((n+1) × 간격)과 같은 자리이고, 그 뒤는 실제 흐른 시간이라 GC가 멈췄던 구간도 그대로 드러난다. 시각이 없는 사이클(중단 표시로 건너뛴 사이클)은 앞뒤 시각 사이를 고르게 나눈다.
-- 코드: `time_axis.read_injection_stamps(<원시 xlsx>)` → `actual_time_values(...)` → `time_column_lines_from_values(...)`, 120 h 끝 행은 `display_end_row_from_times(...)`. 예전 평균 방식(`run_time_values`)은 시각이 없는 파일에만 쓴다.
+- **시간 열은 이 도구로 만든다** (손으로 평균 간격을 계산하지 않는다):
+  ```powershell
+  cd D:\GC-auto\data_pc
+  python -m data_pc_origin.time_axis "<원시 GC xlsx>" --rows <북 행 수> --book <북> --col <시간 열 번호> --label <날짜> --ogs <출력.ogs>
+  ```
+  사이클마다 시간과 `120h_end_row`(그래프 표시 끝 행)를 찍고, `--ogs`에 시간 열을 채우는 LabTalk 줄(한 줄 4,000자 미만)을 쓴다. 그 `.ogs`를 Command Window에서 `run.file`로 돌린 뒤 Plot 표시 끝은 `set <plot> -e <120h_end_row>`. 원시 xlsx는 메일 첨부 원본(KCH inbox 또는 재계산 폴더)이고 `_계산완료` 파일이 아니다.
+- 코드 안에서 쓸 때: `time_axis.read_injection_stamps(<원시 xlsx>)` → `actual_time_values(...)` → `time_column_lines_from_values(...)`, 120 h 끝 행은 `display_end_row_from_times(...)`. 예전 평균 방식(`run_time_values`)은 시각이 없는 파일에만 쓴다.
 - 2026-12-22 확인(7건): 평균 방식과의 차이는 최대 ±0.3 h(1217만 끝에서 −0.8 h — 그때 쓴 간격 0.3036이 중앙값이었기 때문). 간격 1.5배를 넘는 멈춤은 없었고, 120 h 끝 행도 같다.
 - 시간 열은 북의 맨 오른쪽에 추가하고 Long Name은 `Time <날짜> (h)`. 그 실험의 Y를 이 X로 다시 Plot한다(`plotxy iy:=[북]Sheet1!(X열,Y열) plot:=201 ogl:=[그래프]1! rescale:=0`).
 - 그래프는 **120 h까지만** 보인다. 값은 북에 그대로 두고, Plot 표시 끝 행만 자른다: `set <plot> -e <120 h 이하 마지막 행>`. 120 h에 못 미치는 실험은 자르지 않는다.

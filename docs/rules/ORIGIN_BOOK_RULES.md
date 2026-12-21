@@ -154,7 +154,7 @@ Origin에 보내는 LabTalk 한 줄은 4,000자 미만으로 쓴다. 더 길면 
 
 ## 10. 시간축·Excel 연결·Plot 선택 (2026-12-22)
 
-- 실험마다 자기 시간 X 열(사이클 n → (n+1) × 간격), 그래프는 120 h까지만 표시(`set <plot> -e <행>`). §9-2.
+- 실험마다 자기 시간 X 열. 시간 값은 **GC 엑셀에 찍힌 주입마다의 실제 시각**으로, 도구 `python -m data_pc_origin.time_axis "<원시 GC xlsx>" --rows <행 수> …`가 만든다(첫 점 = 2 × 간격, 이후 실제 경과 시간). 평균 간격을 손으로 계산하지 않는다. 그래프는 120 h까지만 표시(`set <plot> -e <도구가 찍은 120h_end_row>`). §9-2.
 - Excel 값을 북에 **Paste Link로 넣지 않는다.** 연결이 템플릿 복사로 다음 opju에 퍼져, 열 때마다 Excel 확인 창·수 분 지연이 생긴다. 찾기: `python -m data_pc_origin.opju_links <opju>`, 제거: Remove Links(Excel(DDE) Links만). §9-3.
 - 그래프 작업 뒤 Plot을 클릭해 다른 Plot이 흐려지는지 본다(원인 미확정 사례 있음). §9-4.
 - 코드 밖(GUI·Command Window)으로 Origin을 다룰 때의 방법: §9-5.

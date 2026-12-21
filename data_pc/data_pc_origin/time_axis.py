@@ -192,3 +192,46 @@ def time_column_lines_from_values(
         f'wks.col{column}.type=4; wks.col{column}.lname$="Time {label} (h)"; }};'
     )
     return [head] + column_assign_lines(book, column, list(values), sheet=sheet, var=f"t{column}")
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """CLI: real-time axis from a raw GC Excel.
+
+    python -m data_pc_origin.time_axis <raw GC xlsx> [--rows N]
+        [--book H2yieldAB --col 101 --label 1217 --ogs out.ogs]
+
+    Prints each cycle's hours and the 120 h end row. With --book/--col/--label
+    it also writes the LabTalk lines (each under 4,000 characters) to --ogs.
+    """
+    import argparse
+
+    ap = argparse.ArgumentParser(prog="python -m data_pc_origin.time_axis")
+    ap.add_argument("xlsx", help="raw GC Excel (mail attachment, sheet TCD)")
+    ap.add_argument("--rows", type=int, help="book rows (cycles) to keep; default all")
+    ap.add_argument("--book")
+    ap.add_argument("--col", type=int)
+    ap.add_argument("--label")
+    ap.add_argument("--ogs", help="write LabTalk lines here (UTF-8 BOM)")
+    args = ap.parse_args(argv)
+
+    stamps = read_injection_stamps(args.xlsx)
+    times = actual_time_values([stamps[k] for k in sorted(stamps)])
+    if args.rows:
+        times = times[: args.rows]
+    end = display_end_row_from_times(times)
+    print(f"cycles={len(times)} first={times[0]} last={times[-1]} "
+          f"120h_end_row={end if end is not None else 'none (all within 120 h)'}")
+    for k, t in enumerate(times, start=1):
+        print(f"{k}\t{t}")
+    if args.book or args.col or args.label or args.ogs:
+        if not (args.book and args.col and args.label and args.ogs):
+            ap.error("--book, --col, --label and --ogs go together")
+        lines = time_column_lines_from_values(args.book, args.col, args.label, times)
+        with open(args.ogs, "w", encoding="utf-8-sig") as fh:
+            fh.write("\n".join(lines) + "\n")
+        print(f"wrote {len(lines)} LabTalk lines to {args.ogs}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -133,3 +133,24 @@ def test_injection_stamps_from_sheet():
 def test_cut_line():
     assert display_cut_line("H2yieldAB_CM", 121, 1.0408) == "set H2yieldAB_CM -e 114;"
     assert display_cut_line("H2yieldAB_CN", 77, 1.0514) is None
+
+
+def test_cli_writes_times_and_ogs(tmp_path, capsys):
+    import pandas as pd
+
+    from data_pc_origin.time_axis import main
+
+    rows = []
+    for k in range(4):
+        if k:
+            rows.append({"#": "#", "Time": "Time", "Area": "Area", "Symmetry": "Symmetry"})
+        rows.append({"#": 1, "Time": 0.7, "Area": 10.0 + k, "Symmetry": f"2026-01-01 0{8 + k}:00:00"})
+    xlsx = tmp_path / "raw.xlsx"
+    with pd.ExcelWriter(xlsx) as w:
+        pd.DataFrame(rows).to_excel(w, sheet_name="TCD", index=False)
+    ogs = tmp_path / "t.ogs"
+    assert main([str(xlsx), "--book", "H2yieldAB", "--col", "9", "--label", "X", "--ogs", str(ogs)]) == 0
+    out = capsys.readouterr().out
+    assert "cycles=4 first=2.0 last=5.0" in out
+    text = ogs.read_text(encoding="utf-8-sig")
+    assert 'lname$="Time X (h)"' in text and "{2,3,4,5}" in text
