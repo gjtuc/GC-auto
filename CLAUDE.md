@@ -82,6 +82,7 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
 - 「Origin은 GUI로」 = **Origin 창을 기준으로 확인·조작**한다는 뜻이다. Origin 작업이 끝났다는 판단은 반드시 화면(시트 Comments·열 문자·Object Manager·선 색)으로 검증한다. COM 로그만으로 완료라고 하지 않는다.
 - Claude는 이 PC의 화면을 보고 조작할 수 있는 도구(컴퓨터 사용)가 있을 때 그것을 쓴다.
 - 화면 도구가 없거나 막히면(관리자 권한 실행 등) LabTalk `name$`/`comment$`로 읽고 **차헌 님 화면 확인**을 받는다.
+- Origin 단계는 `.py`가 아니라 세션이 GUI·Command Window로 하므로, 그때 방법·함정(LabTalk 한 줄 4,000자 미만, 실험별 시간 열과 120 h 표시, Excel Paste Link 금지, 클릭 빗나가 그래프에 글자 들어가는 것)은 마스터 §9-1~§9-5를 따른다.
 - 화면 도구는 주 모니터만 본다. Origin이 주 모니터에 없으면 창 포커스 후 `Win+Shift+←/→`로 주 모니터로 옮기고 작업한다.
 
 ## 5. Git 동기화 (여러 PC 공유)

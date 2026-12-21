@@ -1845,6 +1845,13 @@ def setup_experiment_folder(source_excel, calculated_excel, reaction_type):
     if not opju_path or not os.path.isfile(opju_path):
         raise FileNotFoundError(f"복사된 폴더에서 .opju 를 찾지 못함: {dest_dir}")
 
+    try:  # 템플릿에 Excel 연결(DDE)이 있으면 새 opju로 퍼진다 (2026-12-22)
+        from data_pc_origin.opju_links import warn_excel_links
+
+        warn_excel_links(opju_path)
+    except ImportError:
+        pass
+
     shutil.copy2(calculated_excel, archive_xlsx)
     print(f"  → {archive_xlsx}")
     _cleanup_duplicate_experiment_folders(reaction_type, experiment_base, identity_key)

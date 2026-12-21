@@ -302,6 +302,10 @@ PC별 개시: 은규 → `docs/rules/EUNGYU_PC.md` (위탁·시료 질문 포함
 - [ ] opju 저장
 - [ ] (에이전트) Origin GUI는 주 모니터
 - [ ] LabTalk 스크립트 **한 줄 4,000자 미만** (§9-1). 긴 값 목록은 60개씩 나눠 쓴다
+- [ ] 시간축: 실험마다 자기 시간 열, 그래프는 **120 h까지** (§9-2)
+- [ ] Excel **Paste Link 금지**. opju 열 때 Excel 창이 뜨면 연결 제거 (§9-3)
+- [ ] 그래프 작업 뒤 Plot 클릭 → 다른 Plot이 흐려지는지 확인 (§9-4)
+- [ ] 코드 밖 Origin 작업은 §9-5 방법대로
 
 ### 9-1. LabTalk 한 줄 길이 (2026-12-22 실증)
 
@@ -311,6 +315,40 @@ Origin 2025b는 LabTalk 한 줄이 약 4,096자를 넘으면 오류로 멈추거
 - 360행 같은 긴 값 목록은 `range r=[Book]Sheet1!N[1:60]; r={…};`처럼 **60개씩** 나눈다. 코드에서는 `data_pc_origin/labtalk_lines.py`의 `column_assign_lines()`를 쓴다.
 - `o3_session._origin_lt_run`은 4,000자 이상인 줄을 Origin에 보내지 않고 오류로 돌려준다.
 - Origin이 작업 중 갑자기 사라지면 먼저 스크립트 줄 길이를 확인한다. 앞에 있던 탐색기 창이 앞으로 나오는 것은 결과일 뿐이다.
+
+### 9-2. 시간축 — 실험마다 시간 열, 그래프는 120 h까지 (2026-12-22 차헌 님 결정)
+
+- 실험(run)마다 **자기 시간 X 열**을 둔다. 사이클 n(1부터) → **(n+1) × 그 실험의 사이클 간격(h)**. 다른 실험의 시간 열을 같이 쓰지 않는다(간격이 실험마다 다르다: 약 0.3 h ~ 1.05 h).
+- 시간 열은 북의 맨 오른쪽에 추가하고 Long Name은 `Time <날짜> (h)`. 그 실험의 Y를 이 X로 다시 Plot한다(`plotxy iy:=[북]Sheet1!(X열,Y열) plot:=201 ogl:=[그래프]1! rescale:=0`).
+- 그래프는 **120 h까지만** 보인다. 값은 북에 그대로 두고, Plot 표시 끝 행만 자른다: `set <plot> -e <120 h 이하 마지막 행>`. 120 h에 못 미치는 실험은 자르지 않는다.
+- 축·색·점 모양은 그대로 둔다(§7-1 Rescale 금지, §7-4 색). 다시 Plot하기 전 `get <plot> -k/-z`로 점 모양·크기를 받아 두고 되돌린다.
+- 코드: `data_pc_origin/time_axis.py` — `cycle_hours`, `time_column_lines`(4,000자 미만으로 나눔), `display_end_row`/`display_cut_line`(120 h 자르기 행).
+
+### 9-3. Excel 연결(DDE) — 「Remote data is not accessible. Start application Excel?」 (2026-12-22 실증)
+
+- **증상:** opju를 열면 약 30 s 뒤(파일에 따라 최대 약 4분 멈춘 뒤) 위 창이 뜬다. 빈 Origin은 9 s 안에 열린다.
+- **원인:** 어떤 북의 셀 범위가 **다른 실험 엑셀로의 붙여넣기 연결(Paste Link, DDE)** 로 저장돼 있었다(opju 안에 `[R2C10:R130C10] [G:\…\[파일.xlsx]Sheet1] [Excel]` 형태). 새 실험 폴더는 최근 폴더를 템플릿으로 복사하므로 **연결이 그 뒤 모든 opju로 퍼졌다**.
+- **피하기:** 엑셀 값을 Origin에 넣을 때 **Paste Link(연결하여 붙여넣기)를 쓰지 않는다.** 값 붙여넣기 또는 LabTalk 값 대입만.
+- **고치기(값 유지, 되돌릴 수 있음 — 먼저 백업):** 워크시트 셀 우클릭 → **Remove Links...** → Remove Links in: **Project**, **Excel(DDE) Links만** 체크(Cell Formula and Links·Column Formula는 끔) → OK → 값이 그대로인지 보고 저장. 다시 열어 창이 안 뜨고 빨리 열리는지 확인.
+- **찾기(코드):** `python -m data_pc_origin.opju_links <opju>…` (연결 있으면 출력·exit 1). `촉매 반응 계산.py`는 템플릿을 복사한 직후 새 opju에 연결이 있으면 경고를 찍는다.
+- 열 때 이 창이 뜨면 **아니요**로 닫는다(예를 누르면 Excel이 뜨고 G: 파일을 찾는다).
+
+### 9-4. 그래프에서 Plot을 클릭해도 다른 Plot이 흐려지지 않음 (2026-12-22, **원인 미확정**)
+
+- **증상:** 그래프(예: C2H6·CO2)에서 Plot을 클릭하거나 Object Manager에서 골라도 레이어 틀만 선택되고 다른 Plot이 흐려지지 않는다. 같은 opju의 다른 그래프(CO 등)는 정상.
+- **확인한 것:** 시간축 스크립트, Plot 숨김(체크 해제), 120 h 자르기, 텍스트 라벨, 그래프 이미지 캐시(Raster/None)는 원인이 아니다. 차헌 님 저장본 사이(정상 → 증상)에서 생겼고, 같은 시기에 CO2 그래프에 숨겨진 연결 레이어(`TopX`, 위쪽 X축 레이어, Plot 없음)가 생겼다 — 관련 여부 미확인.
+- **다음에 확인할 것:** 증상 있는 그래프에서 레이어 수(`layer -c`가 아니라 `page.nlayers`)와 맨 위 레이어(`page.active`)를 본다. 숨긴 레이어가 위에 있으면 클릭이 그 레이어로 가서 Plot이 선택되지 않을 수 있다. 확인 전에는 **레이어를 지우지 않는다**(차헌 님 것).
+- 에이전트는 그래프 작업 뒤 Plot 하나를 클릭해 **다른 Plot이 흐려지는지** 화면으로 확인하고, 안 되면 저장 전에 보고한다.
+
+### 9-5. 에이전트가 코드 밖에서 Origin을 다루는 방법 (2026-12-22 기준)
+
+`DATA_PC_SKIP_ORIGIN=1`이라 Origin 단계는 `.py`가 하지 않고, 세션이 GUI·Command Window로 한다. 그때 지킬 것:
+
+- **실행:** `Origin64.exe "<opju>"`로 직접 연다. 제목에 `(Government)`와 `[`가 뜰 때까지 기다린다. Excel 창은 §9-3대로 **아니요**.
+- **스크립트:** `.ogs` 파일(UTF-8 BOM)로 써서 Command Window에서 `type -gb <결과.txt>; run.file("<ogs>"); type -ge;`로 돌리고 결과 파일을 읽는다. 한 줄 4,000자 미만(§9-1), 북 하나씩, 매번 저장.
+- **Command Window 입력 위치를 먼저 클릭**한다. 클릭이 빗나가면 입력한 글자가 그래프에 텍스트 라벨(`Text`)로 들어간다 → `label -r Text;`로 지우고 Object 목록이 원래대로인지 확인.
+- **저장 확인:** File → Save Project 뒤 파일 수정 시각과 제목에 `*`가 없는지 본다. 끝나면 자기가 연 Origin만 닫는다.
+- **백업:** 바꾸기 전에 opju를 복사하고 해시가 같은지 확인한다.
 
 ---
 

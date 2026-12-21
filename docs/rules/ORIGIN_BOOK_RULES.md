@@ -151,3 +151,10 @@ Origin을 읽기 전용으로 연다. 저장하지 않는다. 사용자가 그 �
 ## 9. LabTalk 한 줄 4,000자 미만
 
 Origin에 보내는 LabTalk 한 줄은 4,000자 미만으로 쓴다. 더 길면 Origin이 꺼질 수 있다(2026-12-22). 긴 값 목록은 60개씩 나눈다. 상세: [`../ORIGIN_GUI_위탁.md`](../ORIGIN_GUI_위탁.md) §9-1.
+
+## 10. 시간축·Excel 연결·Plot 선택 (2026-12-22)
+
+- 실험마다 자기 시간 X 열(사이클 n → (n+1) × 간격), 그래프는 120 h까지만 표시(`set <plot> -e <행>`). §9-2.
+- Excel 값을 북에 **Paste Link로 넣지 않는다.** 연결이 템플릿 복사로 다음 opju에 퍼져, 열 때마다 Excel 확인 창·수 분 지연이 생긴다. 찾기: `python -m data_pc_origin.opju_links <opju>`, 제거: Remove Links(Excel(DDE) Links만). §9-3.
+- 그래프 작업 뒤 Plot을 클릭해 다른 Plot이 흐려지는지 본다(원인 미확정 사례 있음). §9-4.
+- 코드 밖(GUI·Command Window)으로 Origin을 다룰 때의 방법: §9-5.
