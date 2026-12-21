@@ -1977,6 +1977,7 @@ def sync_parallel_peer_origins(
 # 빈 주입(# Time Area … 반복, 숫자 피크 없음)도 gap_cycles 와 동일 처리.
 from gc_gap_contract import (
     format_missing_cycle_warnings,
+    has_peak_rows_before_next_header,
     is_cycle_header_row,
     parse_gap_missing_cycles,
     row_has_numeric_peak,
@@ -1992,23 +1993,6 @@ def _apply_gap_nan_rows(df_p, df_result, gap_cycles):
             df_p.loc[cyc] = np.nan
         if cyc in df_result.index:
             df_result.loc[cyc] = np.nan
-
-
-def _is_header_only_row(row):
-    return is_cycle_header_row(row) and not row_has_numeric_peak(row)
-
-
-def _header_only_run_len(rows, idx):
-    """idx 포함 역방향 연속 ``# Time Area …`` 행 수."""
-    n = 0
-    j = idx
-    while j >= 0:
-        _, row = rows[j]
-        if not _is_header_only_row(row):
-            break
-        n += 1
-        j -= 1
-    return n
 
 
 def parse_gc_sheet(df_raw, detector_type, equipment, time_bounds):
@@ -2041,10 +2025,9 @@ def parse_gc_sheet(df_raw, detector_type, equipment, time_bounds):
                 i += 2
                 continue
             cycle_num += 1
-            next_peak = i + 1 < len(rows) and row_has_numeric_peak(rows[i + 1][1])
-            run_len = _header_only_run_len(rows, i)
-            # 단독 헤더 1행 뒤 숫자 피크 = 정상 주입 구분. 연속 헤더-only = 주입마다 피크 미기록.
-            if not (next_peak and run_len == 1):
+            # 머리줄 1개 = 주입 1개. 뒤에 피크가 없을 때만 그 주입을 빈칸(NaN)으로 둔다 —
+            # FID만/TCD만 빠져도 같은 주입 번호(시간)끼리 짝이 맞는다.
+            if not has_peak_rows_before_next_header(rows, i):
                 placeholder_cycles.add(cycle_num)
             i += 1
             continue
