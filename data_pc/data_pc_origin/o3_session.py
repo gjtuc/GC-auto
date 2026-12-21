@@ -39,6 +39,7 @@ from typing import Callable, Optional
 
 from data_pc_origin.o3_import import import_originpro, reset_originpro_cache
 from data_pc_origin.o3_plugins import PluginRegistry
+from data_pc_origin.labtalk_lines import LabTalkLineTooLong, check_labtalk_script
 
 _LOGGER = logging.getLogger("data_pc_origin")
 
@@ -148,7 +149,14 @@ def ensure_origin_gui_clear_for_com(
 
 
 def _origin_lt_run(op: ModuleType, cmd: str) -> tuple[bool, str]:
-    """LabTalk 실행 — LT_execute(구버전) 또는 lt_exec."""
+    """LabTalk 실행 — LT_execute(구버전) 또는 lt_exec.
+
+    한 줄이 4,000자 이상이면 Origin이 꺼지므로 보내지 않는다 (labtalk_lines).
+    """
+    try:
+        check_labtalk_script(cmd)
+    except LabTalkLineTooLong as exc:
+        return False, f"err:LabTalkLineTooLong:{exc}"
     for name in ("LT_execute", "lt_exec"):
         fn = getattr(op, name, None)
         if not callable(fn):

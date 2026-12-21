@@ -301,6 +301,16 @@ PC별 개시: 은규 → `docs/rules/EUNGYU_PC.md` (위탁·시료 질문 포함
 - [ ] 「GC 작업해줘」→ §0-1 전체 체인
 - [ ] opju 저장
 - [ ] (에이전트) Origin GUI는 주 모니터
+- [ ] LabTalk 스크립트 **한 줄 4,000자 미만** (§9-1). 긴 값 목록은 60개씩 나눠 쓴다
+
+### 9-1. LabTalk 한 줄 길이 (2026-12-22 실증)
+
+Origin 2025b는 LabTalk 한 줄이 약 4,096자를 넘으면 오류로 멈추거나, `ok.dll` 접근 위반으로 꺼지거나, 기록 없이 닫혔다(차헌 PC, 같은 날 5번). 짧은 줄로 나누자 같은 작업이 문제없이 끝났다.
+
+- 스크립트(`.ogs`, Command Window, `LT_execute`) **한 줄은 4,000자 미만**으로 쓴다.
+- 360행 같은 긴 값 목록은 `range r=[Book]Sheet1!N[1:60]; r={…};`처럼 **60개씩** 나눈다. 코드에서는 `data_pc_origin/labtalk_lines.py`의 `column_assign_lines()`를 쓴다.
+- `o3_session._origin_lt_run`은 4,000자 이상인 줄을 Origin에 보내지 않고 오류로 돌려준다.
+- Origin이 작업 중 갑자기 사라지면 먼저 스크립트 줄 길이를 확인한다. 앞에 있던 탐색기 창이 앞으로 나오는 것은 결과일 뿐이다.
 
 ---
 
