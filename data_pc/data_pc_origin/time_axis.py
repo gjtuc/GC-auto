@@ -68,3 +68,127 @@ def display_cut_line(plot_name: str, n_rows: int, interval_h: float) -> Optional
     if end is None:
         return None
     return check_labtalk_line(f"set {plot_name} -e {end};")
+
+
+# ---------------------------------------------------------------------------
+# Actual injection times (rule of 2026-12-22, replaces the average interval)
+#
+# The raw GC Excel (KCH mail attachment, sheet "TCD") stamps every injection
+# with its date-time (column Symmetry on peak rows). Cycle numbering follows
+# parse_gc_sheet: the first block is cycle 1, every "#" header starts the next
+# cycle, and a gap marker skips N cycles.
+#
+# Time of cycle n = 2 × interval + (stamp_n − stamp_1) in hours, where
+# interval = (stamp_last − stamp_1) / (N − 1). So the first point stays where
+# the average rule put it, and every later point sits at its real elapsed time.
+# Cycles without a stamp (gap-marker cycles) are interpolated between their
+# stamped neighbours, or extrapolated by the interval at the ends.
+# ---------------------------------------------------------------------------
+
+import re as _re
+from datetime import datetime as _datetime
+from typing import Dict, Sequence
+
+_STAMP_RE = _re.compile(r"^\s*(\d{4}-\d\d-\d\d[ T]\d\d:\d\d(?::\d\d)?)")
+
+
+def _parse_stamp(value: object) -> Optional[_datetime]:
+    if isinstance(value, _datetime):
+        return value
+    m = _STAMP_RE.match(str(value)) if value is not None else None
+    if not m:
+        return None
+    try:
+        return _datetime.fromisoformat(m.group(1).replace("T", " "))
+    except ValueError:
+        return None
+
+
+def injection_stamps(df_raw) -> Dict[int, Optional[_datetime]]:
+    """Cycle number → injection date-time from one raw GC sheet (DataFrame)."""
+    from gc_gap_contract import is_cycle_header_row, parse_gap_missing_cycles
+
+    rows = [r for _i, r in df_raw.iterrows()]
+    stamps: Dict[int, Optional[_datetime]] = {}
+    cycle, i = 1, 0
+    while i < len(rows):
+        row = rows[i]
+        if is_cycle_header_row(row):
+            if i + 1 < len(rows) and parse_gap_missing_cycles(rows[i + 1]) is not None:
+                missing = parse_gap_missing_cycles(rows[i + 1])
+                for k in range(cycle + 1, cycle + missing + 1):
+                    stamps.setdefault(k, None)
+                cycle += missing
+                i += 2
+                continue
+            cycle += 1
+            stamps.setdefault(cycle, None)
+            i += 1
+            continue
+        if stamps.get(cycle) is None:
+            for value in row.values:
+                st = _parse_stamp(value)
+                if st is not None:
+                    stamps[cycle] = st
+                    break
+        i += 1
+    stamps.setdefault(1, stamps.get(1))
+    return dict(sorted(stamps.items()))
+
+
+def read_injection_stamps(xlsx_path: str, sheet: str = "TCD") -> Dict[int, Optional[_datetime]]:
+    import pandas as pd
+
+    xls = pd.ExcelFile(xlsx_path)
+    name = sheet if sheet in xls.sheet_names else xls.sheet_names[0]
+    return injection_stamps(pd.read_excel(xls, sheet_name=name))
+
+
+def actual_time_values(stamps: Sequence[Optional[_datetime]]) -> List[float]:
+    """Hours for each cycle (index 0 = cycle 1) from its real injection time."""
+    known = [(k, s) for k, s in enumerate(stamps) if s is not None]
+    if len(known) < 2:
+        raise ValueError("need at least two stamped injections")
+    (k0, s0), (k1, s1) = known[0], known[-1]
+    interval = (s1 - s0).total_seconds() / 3600.0 / (k1 - k0)
+    if interval <= 0:
+        raise ValueError("injection times are not increasing")
+    elapsed: List[Optional[float]] = [
+        None if s is None else (s - s0).total_seconds() / 3600.0 for s in stamps
+    ]
+    # fill unstamped cycles: linear between neighbours, else by the interval
+    for k, v in enumerate(elapsed):
+        if v is not None:
+            continue
+        prev = next(((j, elapsed[j]) for j in range(k - 1, -1, -1) if elapsed[j] is not None), None)
+        nxt = next(((j, elapsed[j]) for j in range(k + 1, len(elapsed)) if elapsed[j] is not None), None)
+        if prev and nxt:
+            elapsed[k] = prev[1] + (nxt[1] - prev[1]) * (k - prev[0]) / (nxt[0] - prev[0])
+        elif prev:
+            elapsed[k] = prev[1] + (k - prev[0]) * interval
+        else:
+            elapsed[k] = nxt[1] - (nxt[0] - k) * interval  # type: ignore[index]
+    first = 2 * interval - (k0 * interval)  # cycle 1 at 2 × interval
+    return [round(first + v, 6) for v in elapsed]  # type: ignore[operator]
+
+
+def display_end_row_from_times(times: Sequence[float], limit_h: float = DISPLAY_LIMIT_H) -> Optional[int]:
+    """Last 1-based row with time ≤ ``limit_h``, or None when every row is within it."""
+    last = 0
+    for k, t in enumerate(times, start=1):
+        if t <= limit_h + _EPS:
+            last = k
+    if last >= len(times):
+        return None
+    return last
+
+
+def time_column_lines_from_values(
+    book: str, column: int, label: str, values: Sequence[float], *, sheet: str = "Sheet1"
+) -> List[str]:
+    """Like ``time_column_lines`` but with given hours (e.g. ``actual_time_values``)."""
+    head = check_labtalk_line(
+        f'win -o {book} {{ if(wks.ncols<{column}) wks.ncols={column}; '
+        f'wks.col{column}.type=4; wks.col{column}.lname$="Time {label} (h)"; }};'
+    )
+    return [head] + column_assign_lines(book, column, list(values), sheet=sheet, var=f"t{column}")

@@ -75,6 +75,61 @@ def test_time_column_lines_short():
     assert len(lines) == 1 + 6
 
 
+def test_actual_times_even_spacing_matches_average_rule():
+    from datetime import datetime, timedelta
+
+    from data_pc_origin.time_axis import actual_time_values
+
+    t0 = datetime(2026, 1, 1, 8, 0)
+    stamps = [t0 + timedelta(hours=1.5 * k) for k in range(5)]
+    assert actual_time_values(stamps) == run_time_values(5, 1.5)
+
+
+def test_actual_times_keep_a_pause():
+    from datetime import datetime, timedelta
+
+    from data_pc_origin.time_axis import actual_time_values, display_end_row_from_times
+
+    t0 = datetime(2026, 1, 1)
+    hours = [0, 1, 2, 10, 11]  # GC stopped between cycle 3 and 4
+    times = actual_time_values([t0 + timedelta(hours=h) for h in hours])
+    interval = 11 / 4
+    assert times[0] == round(2 * interval, 6)
+    assert times[3] - times[2] == 8.0
+    assert display_end_row_from_times(times, limit_h=14) == 3
+    assert display_end_row_from_times(times, limit_h=16) == 4
+    assert display_end_row_from_times(times, limit_h=100) is None
+
+
+def test_actual_times_fill_missing_stamp():
+    from datetime import datetime, timedelta
+
+    from data_pc_origin.time_axis import actual_time_values
+
+    t0 = datetime(2026, 1, 1)
+    times = actual_time_values([t0, None, t0 + timedelta(hours=2)])
+    assert times == [2.0, 3.0, 4.0]
+
+
+def test_injection_stamps_from_sheet():
+    import pandas as pd
+
+    from data_pc_origin.time_axis import injection_stamps
+
+    df = pd.DataFrame(
+        [
+            {"#": 1, "Time": 0.7, "Area": 10.0, "Symmetry": "2026-01-01 08:00:00"},
+            {"#": "#", "Time": "Time", "Area": "Area", "Symmetry": "Symmetry"},
+            {"#": 1, "Time": 0.7, "Area": 11.0, "Symmetry": "2026-01-01 09:00:00"},
+            {"#": "#", "Time": "Time", "Area": "Area", "Symmetry": "Symmetry"},
+            {"#": 1, "Time": 0.7, "Area": 12.0, "Symmetry": "2026-01-01 10:30:00"},
+        ]
+    )
+    stamps = injection_stamps(df)
+    assert list(stamps) == [1, 2, 3]
+    assert stamps[3].hour == 10 and stamps[3].minute == 30
+
+
 def test_cut_line():
     assert display_cut_line("H2yieldAB_CM", 121, 1.0408) == "set H2yieldAB_CM -e 114;"
     assert display_cut_line("H2yieldAB_CN", 77, 1.0514) is None
