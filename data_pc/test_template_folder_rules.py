@@ -23,7 +23,7 @@ def _load_calc_module():
     return mod
 
 
-class TestTemplateFolderRules(unittest.TestCase):
+class _FolderFixture(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.calc = _load_calc_module()
@@ -66,6 +66,8 @@ class TestTemplateFolderRules(unittest.TestCase):
     def _pick(self, reaction, interactive=False):
         return self.calc._find_latest_experiment_folder(reaction, interactive=interactive)[1]
 
+
+class TestTemplateFolderRules(_FolderFixture):
     def test_newest_date_in_same_reaction_only(self):
         self._folder("DRME", "20261015 DRME(3%)@600C Ni0.1-Ni5-Al2O3")
         self._folder("DRME", "20261020 DRME(3%)@600C Ni0.03-Ni5-Al2O3")
@@ -128,6 +130,82 @@ class TestTemplateFolderRules(unittest.TestCase):
     def test_no_candidate_raises(self):
         with self.assertRaises(FileNotFoundError):
             self._pick("DRM")
+
+
+class TestReactionChangeQuestion(_FolderFixture):
+    """바로 앞 날짜 실험의 반응이 다르면 참조 폴더를 묻는다 (2026-12-21)."""
+
+    def _pick_on(self, reaction, new_date, interactive):
+        return self.calc._find_latest_experiment_folder(
+            reaction, interactive=interactive, new_experiment_date=new_date
+        )[1]
+
+    def _setup_dre_then_drme(self):
+        self._folder("DRME", "20261020 DRME(3%)@600C A")
+        self._folder("DRE", "20261101 DRE(1.5%)@600C B")
+
+    def test_same_reaction_as_previous_does_not_ask(self):
+        self._folder("DRE", "20261001 DRE(1.5%)@600C X")
+        self._folder("DRME", "20261020 DRME(3%)@600C A")
+        with mock.patch("builtins.input", side_effect=AssertionError("asked")):
+            self.assertEqual(
+                self._pick_on("DRME", "20261104", True), "20261020 DRME(3%)@600C A"
+            )
+
+    def test_reaction_change_asks_and_enter_keeps_same_reaction_default(self):
+        self._setup_dre_then_drme()
+        with mock.patch("builtins.input", return_value="") as ask:
+            self.assertEqual(
+                self._pick_on("DRME", "20261104", True), "20261020 DRME(3%)@600C A"
+            )
+            self.assertEqual(ask.call_count, 1)
+        self.assertFalse(os.path.exists(self.rules_path))  # 답은 저장하지 않음
+
+    def test_reaction_change_can_pick_previous_other_reaction_folder(self):
+        self._setup_dre_then_drme()
+        with mock.patch("builtins.input", return_value="2"):
+            self.assertEqual(
+                self._pick_on("DRME", "20261104", True), "20261101 DRE(1.5%)@600C B"
+            )
+
+    def test_reaction_change_unattended_uses_same_reaction_default(self):
+        self._setup_dre_then_drme()
+        with mock.patch("builtins.input", side_effect=AssertionError("asked")):
+            self.assertEqual(
+                self._pick_on("DRME", "20261104", False), "20261020 DRME(3%)@600C A"
+            )
+
+    def test_reaction_change_eof_falls_back_to_default(self):
+        self._setup_dre_then_drme()
+        with mock.patch("builtins.input", side_effect=EOFError):
+            self.assertEqual(
+                self._pick_on("DRME", "20261104", True), "20261020 DRME(3%)@600C A"
+            )
+
+    def test_previous_is_by_date_before_new_experiment(self):
+        # 새 실험(1030)보다 뒤 날짜인 DRE(1101)는 「바로 앞 실험」이 아니다
+        self._setup_dre_then_drme()
+        with mock.patch("builtins.input", side_effect=AssertionError("asked")):
+            self.assertEqual(
+                self._pick_on("DRME", "20261030", True), "20261020 DRME(3%)@600C A"
+            )
+
+    def test_unmarked_folder_is_not_previous_experiment(self):
+        self._folder("DRME", "20261020 DRME(3%)@600C A")
+        self._folder("DRE", "20261101 GC cali")
+        with mock.patch("builtins.input", side_effect=AssertionError("asked")):
+            self.assertEqual(
+                self._pick_on("DRME", "20261104", True), "20261020 DRME(3%)@600C A"
+            )
+
+    def test_first_experiment_of_new_reaction_can_pick_other_reaction(self):
+        self._folder("DRE", "20261101 DRE(1.5%)@600C B")
+        with mock.patch("builtins.input", return_value=""):
+            self.assertEqual(
+                self._pick_on("DRM", "20261104", True), "20261101 DRE(1.5%)@600C B"
+            )
+        with self.assertRaises(FileNotFoundError):
+            self._pick_on("DRM", "20261104", False)
 
 
 if __name__ == "__main__":

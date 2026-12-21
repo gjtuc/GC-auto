@@ -1533,9 +1533,13 @@ def reaction_type_from_output_file(saved_excel):
 #     최근인 쪽, 그다음 폴더 이름(사전순 뒤쪽). 「메일 받은 시각」 기록은 보지 않는다.
 #   · 이름에 반응 표시(DRE(…), DRME(…) 등)가 없는 폴더(GC cali, test …)는 반응 실험
 #     폴더인지 사용자에게 한 번 묻고, 답을 TEMPLATE_FOLDER_RULES_PATH 에 저장 → 다음부터 안 물음.
-#   · 물을 사람이 없는 실행(stdin 이 터미널이 아님: 메일 감시·배치 등)은 묻지 않고
-#     그 폴더를 이번 실행에서만 제외한다(저장 안 함). 자동 실행을 켜기 전에 이 규칙을
-#     다시 정해야 한다 — docs/ORIGIN_PE_FOLDER.md §3.
+#   · 반응 종류가 바뀔 때: 모든 반응 루트에서 새 실험 날짜 바로 앞 실험의 반응이 다르면
+#     (예: 앞이 DRE, 이번이 DRME) 「DRME 처리할 건데 참조 폴더는?」 하고 번호로 고르게 묻는다.
+#     답은 저장하지 않는다(바뀔 때마다 묻는다).
+#   · 물을 사람이 없는 실행(stdin 이 터미널이 아님: 메일 감시·배치 등)은 묻지 않는다:
+#     반응 표시 없는 폴더는 이번 실행에서만 제외(저장 안 함), 반응이 바뀌어도 같은 반응
+#     루트의 최근 폴더를 쓴다. 자동 실행을 켜기 전에 이 규칙을 다시 정해야 한다 —
+#     docs/ORIGIN_PE_FOLDER.md §3.
 _REACTION_MARK_RE = re.compile(r"\b(DRE|DRM|DRME|DRA|OCM)\s*\(", re.I)
 TEMPLATE_FOLDER_RULES_PATH = os.path.join(
     SCRIPT_DIR, _DATA_PC_WORK, ".data_pc_template_folder_rules.json"
@@ -1640,8 +1644,59 @@ def _iter_experiment_template_candidates(reaction_type):
     return candidates
 
 
-def _find_latest_experiment_folder(reaction_type, *, interactive=None):
-    """같은 반응 루트에서 이름 앞 날짜가 가장 최근인 실험 폴더 → opju 템플릿 (규칙은 위 주석)."""
+def _is_reaction_folder(reaction_type, folder_name, rules):
+    """이전 실험 판별용 — 반응 표시가 있거나 저장된 답이 「넣기」인 폴더 (묻지 않음)."""
+    if _REACTION_MARK_RE.search(folder_name):
+        return True
+    return bool(rules.get(f"{reaction_type}/{folder_name}", {}).get("use"))
+
+
+def _previous_experiment_any_reaction(new_date, rules):
+    """모든 반응 루트에서 new_date 보다 앞 날짜인 가장 최근 실험 폴더 → (reaction, name, dir) | None.
+
+    new_date 가 없으면(날짜 미상) 날짜 제한 없이 가장 최근. 정렬: 날짜 → opju mtime → 이름.
+    """
+    best = None
+    for reaction in REACTION_ROOTS:
+        for date, mtime, name, folder in _iter_experiment_template_candidates(reaction):
+            if new_date and date >= new_date:
+                continue
+            if not _is_reaction_folder(reaction, name, rules):
+                continue
+            key = (date, mtime, name)
+            if best is None or key > best[0]:
+                best = (key, reaction, name, folder)
+    return None if best is None else best[1:]
+
+
+def _ask_reference_folder_on_reaction_change(reaction_type, prev, options):
+    """반응 종류가 바뀔 때 참조 폴더 선택. options = [(label, name, dir)], 0번 = 기본. 끊기면 None."""
+    prev_reaction, prev_name, _ = prev
+    print(
+        f"\n❓ 반응 종류가 바뀝니다: 바로 앞 실험은 {prev_reaction} ({prev_name})."
+        f"\n   {reaction_type} 처리할 건데 참조 폴더(템플릿)는 무엇으로 할까요?"
+    )
+    for i, (label, name, _d) in enumerate(options, 1):
+        print(f"   {i}) [{label}] {name}")
+    while True:
+        try:
+            ans = input(f"   번호 (Enter = 1) ➔ ")
+        except (EOFError, OSError):
+            return None
+        ans = ans.strip()
+        if not ans:
+            return options[0]
+        if ans.isdigit() and 1 <= int(ans) <= len(options):
+            return options[int(ans) - 1]
+
+
+def _find_latest_experiment_folder(reaction_type, *, interactive=None, new_experiment_date=None):
+    """같은 반응 루트에서 이름 앞 날짜가 가장 최근인 실험 폴더 → opju 템플릿 (규칙은 위 주석).
+
+    반응 종류가 바뀌면(2026-12-21 추가): 모든 반응 루트에서 new_experiment_date 바로 앞 실험의
+    반응이 reaction_type 과 다르면, 사람이 있을 때 참조 폴더를 고르게 묻는다(저장 안 함, 매번).
+    사람이 없으면 묻지 않고 같은 반응 루트의 기본 폴더를 쓴다 (기본이 없으면 FileNotFoundError).
+    """
     if not reaction_type:
         raise ValueError("템플릿 선택에는 반응(DRE/DRM/DRME)이 필요합니다.")
     _require_g_drive_access(reaction_type)
@@ -1649,9 +1704,40 @@ def _find_latest_experiment_folder(reaction_type, *, interactive=None):
     if interactive is None:
         interactive = _stdin_is_interactive()
     rules = _load_template_folder_rules()
+    default = None
     for _date, _mtime, name, folder in candidates:
         if _template_folder_allowed(reaction_type, name, rules, interactive):
-            return folder, name
+            default = (name, folder)
+            break
+
+    prev = _previous_experiment_any_reaction(new_experiment_date, rules)
+    if prev is not None and prev[0] != reaction_type:
+        if not interactive:
+            print(
+                f"  [템플릿] 반응 종류 바뀜 ({prev[0]} → {reaction_type}) — 물어볼 사람이 없어 "
+                f"같은 반응 폴더의 최근 폴더를 씀: {default[0] if default else '(없음)'}"
+            )
+        else:
+            options = []
+            if default:
+                options.append((f"{reaction_type} 최근", default[0], default[1]))
+            options.append((f"바로 앞 실험 {prev[0]}", prev[1], prev[2]))
+            shown = {default[0] if default else None, prev[1]}
+            for _date, _mtime, name, folder in candidates:
+                if len(options) >= 5:
+                    break
+                if name in shown or not _is_reaction_folder(reaction_type, name, rules):
+                    continue
+                options.append((reaction_type, name, folder))
+                shown.add(name)
+            picked = _ask_reference_folder_on_reaction_change(reaction_type, prev, options)
+            if picked is not None:
+                print(f"  [템플릿] 참조 폴더 선택: {picked[1]}")
+                return picked[2], picked[1]
+            print("  [템플릿] 답을 받지 못해 같은 반응 폴더의 최근 폴더를 씀")
+
+    if default:
+        return default[1], default[0]
     raise FileNotFoundError(
         f"템플릿으로 쓸 실험 폴더 없음 ({reaction_type}): {REACTION_ROOTS.get(reaction_type, '')}"
     )
@@ -1718,7 +1804,11 @@ def setup_experiment_folder(source_excel, calculated_excel, reaction_type):
         )
         return dest_dir, opju_path, archive_xlsx
 
-    template_dir, template_name = _find_latest_experiment_folder(reaction_type)
+    new_date = _folder_date_prefix(experiment_base)
+    template_dir, template_name = _find_latest_experiment_folder(
+        reaction_type,
+        new_experiment_date=None if new_date == "00000000" else new_date,
+    )
     template_stem = _get_folder_file_stem(template_dir)
 
     print(f"\n[3단계] G: 실험 폴더 생성 ({reaction_type})")
