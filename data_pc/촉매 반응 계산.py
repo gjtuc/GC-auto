@@ -84,7 +84,7 @@ class PipelineRunResult(NamedTuple):
   · KCH 원본 엑셀에서 Area → 수율/전환율 계산
   · Origin .opju 워크시트에 시료 열 자동 추가 (PE: 반응×장비 폴더만)
   · 실험 폴더(연구노트 또는 G:)에 .opju / .pptx / .xlsx 정리
-  · opju 템플릿 = 메일/최신 기준 전 반응 (docs/ORIGIN_PE_FOLDER.md)
+  · opju 템플릿 = 같은 반응 폴더의 최근 날짜 폴더 (docs/ORIGIN_PE_FOLDER.md)
 
 [전체 파이프라인 — 두 대 PC]
   GC2/GC3 장비 PC (차헌): ChemStation → gc_automation.py → KCH 원본.xlsx → SMTP → **차헌 PC**
@@ -133,7 +133,8 @@ class PipelineRunResult(NamedTuple):
         (X) 20260613 DRM(5)@650°C Ni10/Al2O3/0.25g  ← 구형, 사용 안 함
 
 [G: 실험 폴더 생성 규칙 (3단계)]
-  반응별 루트에서 폴더명(YYYYMMDD…) 기준 최신 폴더를 템플릿으로 복사.
+  반응별 루트에서 폴더명(YYYYMMDD…) 기준 최신 폴더를 템플릿으로 복사 (같은 날짜 → opju 수정 시각).
+  반응 표시 없는 폴더는 한 번 묻고 KCH/.data_pc_template_folder_rules.json 에 저장.
   새 폴더명 = generate_experiment_basename(입력 엑셀).
   복사본 안: .opju/.pptx 이름 변경, 기존 .xlsx 삭제, 계산 xlsx 배치.
   .opju 는 이전 실험 열이 쌓인 상태 → update_origin() 으로 새 열 1개 추가.
@@ -1526,71 +1527,134 @@ def reaction_type_from_output_file(saved_excel):
     if "_GC1_DRE_" in base: return "DRE"
     return get_reaction_type_from_filename(saved_excel)
 
-def _iter_experiment_template_candidates():
-    """전 반응 루트의 실험 폴더(opju 있는 것만) — (score, folder_name, dir, reaction)."""
+# ── 템플릿 폴더 규칙 (2026-12-21 차헌 님) ─────────────────────────────
+#   · 같은 반응 루트(DRE / DRM / DRME 각각) 안에서만 고른다 — 반응 교차 복사 안 함.
+#   · 폴더 이름 앞 날짜(YYYYMMDD)가 가장 최근인 폴더. 같은 날짜면 opju 수정 시각이
+#     최근인 쪽, 그다음 폴더 이름(사전순 뒤쪽). 「메일 받은 시각」 기록은 보지 않는다.
+#   · 이름에 반응 표시(DRE(…), DRME(…) 등)가 없는 폴더(GC cali, test …)는 반응 실험
+#     폴더인지 사용자에게 한 번 묻고, 답을 TEMPLATE_FOLDER_RULES_PATH 에 저장 → 다음부터 안 물음.
+#   · 물을 사람이 없는 실행(stdin 이 터미널이 아님: 메일 감시·배치 등)은 묻지 않고
+#     그 폴더를 이번 실행에서만 제외한다(저장 안 함). 자동 실행을 켜기 전에 이 규칙을
+#     다시 정해야 한다 — docs/ORIGIN_PE_FOLDER.md §3.
+_REACTION_MARK_RE = re.compile(r"\b(DRE|DRM|DRME|DRA|OCM)\s*\(", re.I)
+TEMPLATE_FOLDER_RULES_PATH = os.path.join(
+    SCRIPT_DIR, _DATA_PC_WORK, ".data_pc_template_folder_rules.json"
+)
+
+
+def _load_template_folder_rules(path=None):
+    """{"반응/폴더명": {"use": bool, "decided_at": "..."}} — 없거나 깨졌으면 빈 dict."""
+    path = path or TEMPLATE_FOLDER_RULES_PATH
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    folders = data.get("folders") if isinstance(data, dict) else None
+    return dict(folders) if isinstance(folders, dict) else {}
+
+
+def _save_template_folder_rule(reaction_type, folder_name, use, path=None):
+    path = path or TEMPLATE_FOLDER_RULES_PATH
+    folders = _load_template_folder_rules(path)
+    folders[f"{reaction_type}/{folder_name}"] = {
+        "use": bool(use),
+        "decided_at": datetime.now().isoformat(timespec="seconds"),
+    }
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump({"version": 1, "folders": folders}, fh, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
+
+
+def _stdin_is_interactive():
+    try:
+        return bool(sys.stdin) and sys.stdin.isatty()
+    except (AttributeError, ValueError, OSError):
+        return False
+
+
+def _ask_template_folder_is_reaction(reaction_type, folder_name):
+    """y → 반응 폴더(템플릿 후보), n → 제외. 입력 끊김이면 None."""
+    print(f"\n❓ [{reaction_type}] 가장 최근 폴더 이름에 반응 표시가 없습니다: {folder_name}")
+    while True:
+        try:
+            ans = input("   반응 실험 폴더로 보고 템플릿 후보에 넣을까요? (y=넣기 / n=빼기) ➔ ")
+        except (EOFError, OSError):
+            return None
+        ans = ans.strip().lower()
+        if ans in ("y", "yes", "예", "ㅇ"):
+            return True
+        if ans in ("n", "no", "아니오", "ㄴ"):
+            return False
+
+
+def _template_folder_allowed(reaction_type, folder_name, rules, interactive):
+    """반응 표시 있으면 바로 후보. 없으면 저장된 답 → 없으면 (사람 있을 때만) 한 번 묻고 저장."""
+    if _REACTION_MARK_RE.search(folder_name):
+        return True
+    key = f"{reaction_type}/{folder_name}"
+    if key in rules:
+        return bool(rules[key].get("use"))
+    if not interactive:
+        print(f"  [템플릿] 반응 표시 없는 폴더는 이번 실행에서 제외 (물어볼 사람 없음): {folder_name}")
+        return False
+    answer = _ask_template_folder_is_reaction(reaction_type, folder_name)
+    if answer is None:
+        print(f"  [템플릿] 답을 받지 못해 이번 실행에서 제외: {folder_name}")
+        return False
+    _save_template_folder_rule(reaction_type, folder_name, answer)
+    rules[key] = {"use": answer}
+    print(f"  [템플릿] 저장: {key} → {'넣기' if answer else '빼기'} ({TEMPLATE_FOLDER_RULES_PATH})")
+    return answer
+
+
+def _iter_experiment_template_candidates(reaction_type):
+    """reaction_type 루트의 opju 있는 날짜 실험 폴더 — (YYYYMMDD, opju mtime, name, dir)."""
+    root = REACTION_ROOTS.get(reaction_type)
     candidates = []
-    for reaction, root in REACTION_ROOTS.items():
-        if not root or not os.path.isdir(root):
+    if not root or not os.path.isdir(root):
+        return candidates
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return candidates
+    for name in names:
+        if name.startswith(".") or _is_likely_malformed_folder_name(name):
+            continue
+        date = _folder_date_prefix(name)
+        if date == "00000000":
+            continue
+        folder = os.path.join(root, name)
+        if not os.path.isdir(folder):
+            continue
+        opju = _find_opju_in_folder(folder, name)
+        if not opju:
             continue
         try:
-            names = os.listdir(root)
+            mtime = os.path.getmtime(opju)
         except OSError:
-            continue
-        for name in names:
-            if name.startswith(".") or _is_likely_malformed_folder_name(name):
-                continue
-            folder = os.path.join(root, name)
-            if not os.path.isdir(folder):
-                continue
-            if not _find_opju_in_folder(folder, name):
-                continue
-            identity = _experiment_identity_key(name)
-            mail_epoch = _mail_received_epoch(identity) if identity else None
-            # 메일 수신 시각 우선, 없으면 폴더명(날짜 접두) · opju mtime
-            opju = _find_opju_in_folder(folder, name)
-            try:
-                mtime = os.path.getmtime(opju) if opju else 0.0
-            except OSError:
-                mtime = 0.0
-            score = (float(mail_epoch) if mail_epoch is not None else 0.0, name, mtime)
-            candidates.append((score, name, folder, reaction))
+            mtime = 0.0
+        candidates.append((date, mtime, name, folder))
     return candidates
 
 
-def _find_latest_experiment_folder(reaction_type=None):
-    """메일·폴더명 기준 **전 반응**에서 최신 실험 폴더 → opju 템플릿.
-
-    같은 반응만 이어 쓰지 않는다. 직전이 DRME 이고 이번이 DRE 이면
-    DRME opju 를 복사한다 (한 파일에 DRE-GC3 / DRME-GC3 폴더를 둠).
-    ``reaction_type`` 은 G: 게이트 확인용(대상 루트 접근)이며, 템플릿 반응과
-    다를 수 있다.
-    """
-    if reaction_type:
-        _require_g_drive_access(reaction_type)
-    else:
-        for rt in REACTION_ROOTS:
-            try:
-                _require_g_drive_access(rt)
-                break
-            except Exception:
-                continue
-    candidates = _iter_experiment_template_candidates()
-    if not candidates:
-        hint = REACTION_ROOTS.get(reaction_type or "", "")
-        raise FileNotFoundError(f"템플릿으로 쓸 실험 폴더 없음 (전 반응 루트): {hint}")
-    # 같은 반응 후보가 있으면 동점 시 그쪽을 살짝 선호
-    def _sort_key(item):
-        score, name, _folder, reaction = item
-        same = 1 if reaction_type and reaction == reaction_type else 0
-        return (score[0], score[1], same, score[2])
-
-    _score, latest_name, latest_dir, template_reaction = max(candidates, key=_sort_key)
-    if reaction_type and template_reaction != reaction_type:
-        print(
-            f"  템플릿 반응 교차: {template_reaction} → {reaction_type} "
-            f"(메일/최신 opju 기준)"
-        )
-    return latest_dir, latest_name
+def _find_latest_experiment_folder(reaction_type, *, interactive=None):
+    """같은 반응 루트에서 이름 앞 날짜가 가장 최근인 실험 폴더 → opju 템플릿 (규칙은 위 주석)."""
+    if not reaction_type:
+        raise ValueError("템플릿 선택에는 반응(DRE/DRM/DRME)이 필요합니다.")
+    _require_g_drive_access(reaction_type)
+    candidates = sorted(_iter_experiment_template_candidates(reaction_type), reverse=True)
+    if interactive is None:
+        interactive = _stdin_is_interactive()
+    rules = _load_template_folder_rules()
+    for _date, _mtime, name, folder in candidates:
+        if _template_folder_allowed(reaction_type, name, rules, interactive):
+            return folder, name
+    raise FileNotFoundError(
+        f"템플릿으로 쓸 실험 폴더 없음 ({reaction_type}): {REACTION_ROOTS.get(reaction_type, '')}"
+    )
 
 def _get_folder_file_stem(folder_path):
     for name in os.listdir(folder_path):
@@ -1616,9 +1680,9 @@ def setup_experiment_folder(source_excel, calculated_excel, reaction_type):
     """
     [3단계] G: 실험 폴더 생성.
 
-    사용자 요구사항:
-      · **메일/최신 기준** 전 반응 루트에서 가장 최근 실험 폴더의 opju 를 템플릿으로 복사
-        (DRE→DRE 계보가 아니라, 직전이 DRME 면 DRME opju 를 DRE 폴더에 복사)
+    사용자 요구사항 (2026-12-21 변경):
+      · **같은 반응 루트**에서 폴더 이름 앞 날짜가 가장 최근인 실험 폴더의 opju 를 템플릿으로 복사
+        (반응 교차 복사 안 함. 반응 표시 없는 폴더는 한 번 묻고 저장 — _find_latest_experiment_folder)
       · 저장 위치는 이번 반응의 REACTION_ROOTS[reaction_type]
       · 새 폴더명 = generate_experiment_basename() (장비 접미사 없음)
       · 예전 폴더(..._OCM 장비, ..._DRM 장비)가 있으면 그 폴더를 갱신. 접미사 없는 복사본을 만들지 않음
@@ -1658,7 +1722,7 @@ def setup_experiment_folder(source_excel, calculated_excel, reaction_type):
     template_stem = _get_folder_file_stem(template_dir)
 
     print(f"\n[3단계] G: 실험 폴더 생성 ({reaction_type})")
-    print(f"  템플릿 (메일/최신 opju): {template_name}")
+    print(f"  템플릿 (같은 반응·최근 날짜): {template_name}")
     print(f"  새 폴더: {experiment_base}")
 
     try:

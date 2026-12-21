@@ -54,7 +54,8 @@ PC 이름 규칙: [`docs/PC_NAMING.md`](docs/PC_NAMING.md)
      - 끝나면 출력의 「N/N건 반영」이 1/1인지, G: 반응 루트에 새 폴더가 생기지 않았는지 확인한다.
      - 2026-12-12에 이 옵션이 `--sample-name`을 무시해 G: 엑셀 5개를 두 번 덮어쓰고 지운 폴더를 다시 만들었다.
    - `--all-samples`는 차헌 님이 「전부」라고 할 때만 쓴다.
-3. **Origin 파일(opju)** — 메일 기준 가장 최근에 받은 Origin 파일을 찾아 이번 반응 실험 폴더에 복사·저장한 뒤 수정한다. 한 opju 안에 여러 반응을 함께 둔다. 프로젝트 폴더(PE) 트리는 `{반응}-{장비}`(예: `DRME-GC3`, `DRE-GC3`). 레거시 `Folder1`/A 계열은 정리 대상. 상세: [`docs/ORIGIN_PE_FOLDER.md`](docs/ORIGIN_PE_FOLDER.md)
+3. **Origin 파일(opju)** — 새 실험 폴더의 템플릿은 **같은 반응 폴더**(DRE·DRM·DRME 각각) 안에서 **폴더 이름 앞 날짜가 가장 최근인 폴더**다(2026-12-21 차헌 님 결정. 같은 날짜면 opju 수정 시각이 최근인 쪽). 다른 반응 폴더에서 가져오지 않고, 「메일 받은 시각」으로 고르지 않는다. 이름에 반응 표시(`DRE(…)`, `DRME(…)` 등)가 없는 폴더(GC cali, test 등)가 가장 최근이면 `.py`가 한 번 묻고 답을 `KCH\.data_pc_template_folder_rules.json`에 저장해 다음부터는 묻지 않는다.
+   - **자동 실행(`--watch`·메일 감시)을 켜기 전에** 차헌 님에게 「물어볼 사람이 없을 때 템플릿 규칙(반응 표시 없는 폴더를 어떻게 할지 등)을 다시 정해야 한다」고 먼저 알린다. 지금은 사람이 없으면 그런 폴더를 묻지 않고 그 실행에서만 뺀다. 프로젝트 폴더(PE) 트리는 `{반응}-{장비}`(예: `DRME-GC3`, `DRE-GC3`). 레거시 `Folder1`/A 계열은 정리 대상. 상세: [`docs/ORIGIN_PE_FOLDER.md`](docs/ORIGIN_PE_FOLDER.md)
 4. **북시트 숫자** — 그래프가 아니라 **북시트에만** 넣는다. 엑셀 열 ↔ 북 Long Name 매핑은 `data_pc/data_pc_origin/o0_mapping.py`(`DEFAULT_ORIGIN_MAPPING`). 같은 PE·같은 Long Name 북이 둘이고 행 수가 같으면 양쪽, 다르면 멈춘다.
 5. **Comments(코멘트)와 열**
    - 엑셀 파일명 ≠ Origin Comments일 수 있다(GC 이름 약 40자 제한, 파일명 금지 문자). 파일명을 그대로 복사하지 않는다. 차헌 님이 Comments를 고칠 수 있다.

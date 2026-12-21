@@ -23,6 +23,7 @@ data_pc/KCH/inbox/*
 data_pc/KCH/processed/*
 !data_pc/KCH/processed/.gitkeep
 data_pc/KCH/.data_pc_*
+data_pc/PEG/.data_pc_*
 data_pc/KCH/**/*.tmp
 data_pc/gc_automation.env
 
