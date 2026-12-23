@@ -1,12 +1,12 @@
 # PC sync status (auto-generated - do not edit)
 
-> Updated: 2026-12-23 15:27:11 | HEAD: `b9fb89b` | Merge pull request #19 from gjtuc/claude/laughing-mahavira-e607cf
+> Updated: 2026-12-23 16:43:56 | HEAD: `dc5cb23` | fix(calib): GC3 calibration slopes from corrected gas2 ppm (12-23)
 
 ## Summary (see docs/SYNC_TRACKING.md for Korean)
 
 | PC | role | last push (who @ when) | push | last pull (who @ when) | pull | status |
 |----|------|-------------------------|------|-------------------------|------|--------|
-| `DESKTOP-290TDT4` | data_pc | DESKTOP-290TDT4\User @ 2026-12-22T04:11:40+09:00 | `d38354c` | DESKTOP-290TDT4\User @ 2026-12-23T15:27:11+09:00 | `b9fb89b` | [OK] latest |
+| `DESKTOP-290TDT4` | data_pc | DESKTOP-290TDT4\User @ 2026-12-22T04:11:40+09:00 | `d38354c` | DESKTOP-290TDT4\User @ 2026-12-23T16:43:56+09:00 | `dc5cb23` | [OK] latest |
 | `DESKTOP-BFMLJ9J` | data_pc_retired | DESKTOP-BFMLJ9J\user @ 2026-09-17T14:28:03+09:00 | `f4f4028` | DESKTOP-BFMLJ9J\user @ 2026-09-15T16:41:05+09:00 | `579a8e0` | [WARN] need pull |
 | `DESKTOP-MBGSSME` | gc4_pc | DESKTOP-MBGSSME\User @ 2026-07-02T00:21:27+09:00 | `f21dd44` | DESKTOP-MBGSSME\은규 @ 2026-07-01T19:50:13+09:00 | `43419e8` | [WARN] need pull |
 | `DESKTOP-N89C874` | data_pc | - | - | - | - | [MISSING] run gc_git_pull.bat once |
